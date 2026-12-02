@@ -108,7 +108,8 @@ async function syncRows<T extends { id?: string | undefined }>(table: "trip_dest
 
 function tripRow(input: TripInput) {
   const { destinations: _d, travelers: _t, ...row } = input;
-  return { ...row, start_date: row.start_date || null, end_date: row.end_date || null };
+  // Orçamento zerado/apagado = sem orçamento-limite.
+  return { ...row, budget: row.budget ? row.budget : null, start_date: row.start_date || null, end_date: row.end_date || null };
 }
 
 export async function saveTrip(input: TripInput, id?: string): Promise<string> {

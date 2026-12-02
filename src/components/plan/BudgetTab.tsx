@@ -49,6 +49,11 @@ export function BudgetTab({ trip }: { trip: Trip }) {
         <div className="col-span-2 rounded-2xl border bg-card p-4 shadow-card">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Planejado</p>
           <p className="mt-1 font-display text-3xl font-semibold">{formatMoney(total, cur)}</p>
+          {goal <= 0 && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Soma dos itens abaixo (transportes, hospedagens e atividades com valor entram sozinhos). Sem orçamento-limite definido na viagem.
+            </p>
+          )}
           {goal > 0 && <>
             <Progress value={Math.min(100, (total / goal) * 100)} className={cn("mt-3", over > 0 && "[&>div]:bg-destructive")} />
             <p className={cn("mt-2 text-sm", over > 0 ? "text-destructive" : "text-muted-foreground")}>

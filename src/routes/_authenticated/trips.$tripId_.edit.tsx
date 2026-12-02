@@ -1,4 +1,5 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TripForm } from "@/components/trips/TripForm";
 import { Splash } from "@/components/Logo";
@@ -28,7 +29,13 @@ function EditTrip() {
   const { id: _id, owner_id: _o, public_token: _p, trip_destinations, trip_travelers, ...rest } = trip;
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mb-6 text-3xl font-semibold">Editar viagem</h1>
+      <div className="mb-6 flex items-center gap-2">
+        <Link to="/trips/$tripId" params={{ tripId }} aria-label="Voltar para a viagem"
+          className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+          <ArrowLeft className="size-5" />
+        </Link>
+        <h1 className="text-3xl font-semibold">Editar viagem</h1>
+      </div>
       <TripForm
         submitLabel="Salvar alterações"
         initial={{ ...rest, destinations: trip_destinations, travelers: trip_travelers }}
