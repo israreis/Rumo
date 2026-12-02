@@ -57,12 +57,17 @@ export async function getTrip(id: string): Promise<Trip | null> {
   return data ? sortChildren(data) : null;
 }
 
+/**
+ * Sincroniza destinos e viajantes com o formulário SEM recriar as linhas que já existem.
+ * Antes apagava tudo e inseria de novo: os ids mudavam a cada edição da viagem e o
+ * ON DELETE CASCADE de traveler_documents apagava os documentos; gastos perdiam "pago por".
+ * Agora só some quem foi removido no formulário.
+ */
 async function replaceChildren(tripId: string, input: Pick<TripInput, "destinations" | "travelers">) {
-  await supabase.from("trip_destinations").delete().eq("trip_id", tripId);
-  await supabase.from("trip_travelers").delete().eq("trip_id", tripId);
   const dests = input.destinations
     .filter((d) => d.city.trim())
     .map((d, i) => ({
+      id: d.id,
       trip_id: tripId,
       city: d.city.trim(),
       country: d.country?.trim() || null,
@@ -74,13 +79,29 @@ async function replaceChildren(tripId: string, input: Pick<TripInput, "destinati
     }));
   const travs = input.travelers
     .filter((t) => t.name.trim())
-    .map((t, i) => ({ trip_id: tripId, name: t.name.trim(), email: t.email?.trim() || null, position: i }));
-  if (dests.length) {
-    const { error } = await supabase.from("trip_destinations").insert(dests);
+    .map((t, i) => ({ id: t.id, trip_id: tripId, name: t.name.trim(), email: t.email?.trim() || null, position: i }));
+  await syncRows("trip_destinations", tripId, dests);
+  await syncRows("trip_travelers", tripId, travs);
+}
+
+async function syncRows<T extends { id?: string | undefined }>(table: "trip_destinations" | "trip_travelers", tripId: string, rows: T[]) {
+  const { data: current, error: e1 } = await supabase.from(table).select("id").eq("trip_id", tripId);
+  if (e1) throw e1;
+  const known = new Set((current ?? []).map((r) => r.id));
+  const keep = new Set(rows.map((r) => r.id).filter((id): id is string => !!id && known.has(id)));
+  const gone = [...known].filter((id) => !keep.has(id));
+  if (gone.length) {
+    const { error } = await supabase.from(table).delete().in("id", gone);
     if (error) throw error;
   }
-  if (travs.length) {
-    const { error } = await supabase.from("trip_travelers").insert(travs);
+  for (const r of rows.filter((r) => r.id && keep.has(r.id))) {
+    const { id, ...rest } = r;
+    const { error } = await supabase.from(table).update(rest as never).eq("id", id!);
+    if (error) throw error;
+  }
+  const fresh = rows.filter((r) => !r.id || !keep.has(r.id)).map(({ id: _id, ...rest }) => rest);
+  if (fresh.length) {
+    const { error } = await supabase.from(table).insert(fresh as never);
     if (error) throw error;
   }
 }
