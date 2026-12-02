@@ -9,7 +9,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { AlertTriangle, BedDouble, CalendarMinus, CalendarPlus, CalendarRange, GripVertical, Heart, LogOut, MapPin, Plus } from "lucide-react";
+import { AlertTriangle, BedDouble, CalendarMinus, Eye, EyeOff, CalendarPlus, CalendarRange, GripVertical, Heart, LogOut, MapPin, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useCanEdit } from "./access";
@@ -42,6 +42,16 @@ export function ItineraryTab({ trip }: { trip: Trip }) {
   const { data: events = [] } = useQuery(planQuery<ItineraryEvent>("itinerary_events", trip.id));
   const days: string[] = useMemo(() => tripDays(trip.start_date, trip.end_date), [trip.start_date, trip.end_date]);
   const canEdit = useCanEdit();
+  // Mostrar/ocultar check-in e check-out das hospedagens; a escolha fica salva no aparelho.
+  const [showStays, setShowStays] = useState(() => {
+    try { return localStorage.getItem("rumo:roteiro-hospedagens") !== "0"; } catch { return true; }
+  });
+  function toggleStays() {
+    setShowStays((v) => {
+      try { localStorage.setItem("rumo:roteiro-hospedagens", v ? "0" : "1"); } catch { /* sem storage */ }
+      return !v;
+    });
+  }
   const [dayBusy, setDayBusy] = useState(false);
   const [removing, setRemoving] = useState<{ day: string; edge: "start" | "end"; count: number } | null>(null);
   // Adiciona/remove dia na ponta da viagem; reflete nas datas da viagem e dos destinos.
@@ -193,7 +203,14 @@ export function ItineraryTab({ trip }: { trip: Trip }) {
     <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={onStart} onDragOver={onOver} onDragEnd={onEnd}
       onDragCancel={() => { dragging.current = false; setActiveId(null); setItems(buildItems()); }}>
       {/* Título fora da grade: no PC o mapa começa na mesma altura do Dia 1. */}
-      <h2 className="mb-4 text-xl sm:text-2xl font-semibold">Roteiro dia a dia</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl sm:text-2xl font-semibold">Roteiro dia a dia</h2>
+        {lodgings.some((l) => l.check_in_date || l.check_out_date) && (
+          <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={toggleStays} aria-pressed={showStays}>
+            {showStays ? <EyeOff /> : <Eye />} {showStays ? "Ocultar" : "Mostrar"} check-in/out
+          </Button>
+        )}
+      </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           {canEdit && (
@@ -205,7 +222,7 @@ export function ItineraryTab({ trip }: { trip: Trip }) {
           {days.map((day, i) => {
             const dest = destinationForDay(day, dests);
             const tz = dayTimezone(day, dests);
-            const fixed = (fixedByDay[day] ?? []).sort((x, y) => (x.time ?? "").localeCompare(y.time ?? ""));
+            const fixed = (fixedByDay[day] ?? []).filter((f) => showStays || !/^(ci|co):/.test(f.key)).sort((x, y) => (x.time ?? "").localeCompare(y.time ?? ""));
             const dragIds = items[day] ?? [];
             const slots = [
               ...dragIds.map((id) => ({ id, start: actById[id]?.time?.slice(0, 5) ?? evById[id]?.start_time?.slice(0, 5) ?? null, end: evById[id]?.end_time?.slice(0, 5) ?? null })),
