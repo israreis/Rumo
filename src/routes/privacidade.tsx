@@ -16,7 +16,7 @@ function Privacidade() {
     <LegalPage title="Política de Privacidade">
       <p>
         Esta política explica quais dados o <strong>Rumo Trip</strong> (app de planejamento de viagens em{" "}
-        <a href="https://rumo-ashy.vercel.app">rumo-ashy.vercel.app</a>) coleta, para que usa e como você pode excluí-los.
+        <a href="https://rumotrip.com.br">rumotrip.com.br</a>) coleta, para que usa e como você pode excluí-los.
         O Rumo Trip é um projeto pessoal desenvolvido por Israel dos Reis.
       </p>
 

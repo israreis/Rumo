@@ -12,7 +12,7 @@ Seu diário de bordo para planejar, viver e lembrar cada viagem. É um app web i
 - exportação em PDF, CSV (Excel) e calendário (.ics)
 - uso offline, inclusive para lançar gastos sem internet
 
-**No ar:** <https://rumo-ashy.vercel.app>, com deploy automático pela Vercel a cada push na `main`.
+**No ar:** <https://rumotrip.com.br> (o endereço antigo `rumo-ashy.vercel.app` redireciona para ele), com deploy automático pela Vercel a cada push na `main`.
 
 **Stack:** TanStack Start (React 19, SSR), Tailwind CSS v4, shadcn/ui e Supabase (Postgres, Auth e Storage).
 
@@ -52,8 +52,8 @@ Depois abra <http://localhost:3000>.
    ```
    Use só o endereço do projeto. O painel também mostra a "URL da API REST" (`…/rest/v1/`); o app tolera esse sufixo, mas o certo é não usá-lo.
 4. Em **Authentication → URL Configuration**:
-   - **Site URL:** o endereço publicado (`https://rumo-ashy.vercel.app`). É para onde o Supabase manda depois do login com Google e nos e-mails de confirmação e de recuperação de senha. Se ficar `localhost`, o login pelo celular termina em "não é possível acessar esse site".
-   - **Redirect URLs:** `https://rumo-ashy.vercel.app/**` e `http://localhost:3000/**`. Endereços fora dessa lista são ignorados, e o Supabase usa a Site URL no lugar.
+   - **Site URL:** o endereço publicado (`https://rumotrip.com.br`). É para onde o Supabase manda depois do login com Google e nos e-mails de confirmação e de recuperação de senha. Se ficar `localhost`, o login pelo celular termina em "não é possível acessar esse site".
+   - **Redirect URLs:** `https://rumotrip.com.br/**` e `http://localhost:3000/**`. Endereços fora dessa lista são ignorados, e o Supabase usa a Site URL no lugar.
 
 ### Login com Google (opcional)
 
@@ -61,13 +61,13 @@ Depois abra <http://localhost:3000>.
    - **Branding:** nome do app ("Rumo Trip") e e-mail de suporte.
    - **Público-alvo:** *Externo*. Enquanto o app estiver no modo **Testando**, só os e-mails listados em **Usuários de teste** conseguem entrar (até 100). Adicione o seu e o de quem você for convidar para as viagens.
    - **Clientes → Criar cliente → Aplicativo da Web**:
-     - *Origens JavaScript autorizadas:* `http://localhost:3000` e `https://rumo-ashy.vercel.app`.
+     - *Origens JavaScript autorizadas:* `http://localhost:3000` e `https://rumotrip.com.br`.
      - *URIs de redirecionamento autorizados:* a callback que o Supabase mostra em **Authentication → Sign In / Providers → Google**, algo como `https://xxxx.supabase.co/auth/v1/callback`.
 2. Guarde o *Client ID* e o *Client Secret*. O Google só mostra o segredo na criação; se perder, gere outro em **Clientes → Adicionar chave secreta**.
 3. No Supabase, em **Authentication → Sign In / Providers → Google**, ative o provedor, cole o Client ID e o Client Secret e salve. Deixe *Skip nonce checks* e *Allow users without an email* desligados.
 
-4. Para liberar o login a qualquer conta Google, em **Branding** preencha a página inicial (`https://rumo-ashy.vercel.app`), a Política de Privacidade (`/privacidade`), os Termos (`/termos`) e os domínios autorizados (`rumo-ashy.vercel.app` e o `xxxx.supabase.co`), e em **Público-alvo** clique em **Publicar app**.
-5. **Verificação de marca (opcional, para o logo aparecer na tela do Google):** verifique `https://rumo-ashy.vercel.app` no [Search Console](https://search.google.com/search-console) como *Prefixo do URL*, com uma conta **Proprietária** do projeto no Google Cloud. O arquivo de verificação é `public/googleab7c6d15e38e0d9a.html` — **não apague**. Espere 24 h e envie em **Central de verificação**.
+4. Para liberar o login a qualquer conta Google, em **Branding** preencha a página inicial (`https://rumotrip.com.br`), a Política de Privacidade (`/privacidade`), os Termos (`/termos`) e os domínios autorizados (`rumotrip.com.br` e o `xxxx.supabase.co`), e em **Público-alvo** clique em **Publicar app**.
+5. **Verificação de marca (opcional, para o logo aparecer na tela do Google):** verifique `https://rumotrip.com.br` no [Search Console](https://search.google.com/search-console) como *Prefixo do URL*, com uma conta **Proprietária** do projeto no Google Cloud. O arquivo de verificação é `public/googleab7c6d15e38e0d9a.html` — **não apague**. Espere 24 h e envie em **Central de verificação**.
 
 Sem isso, o login por e-mail e senha continua funcionando normalmente.
 
@@ -104,7 +104,7 @@ A exclusão usa a função `delete_my_account()` (migração `20261120000010`): 
 
 ## 3. Publicar (deixar online)
 
-O app está publicado na **Vercel** em <https://rumo-ashy.vercel.app>. Cada push na `main` gera um deploy novo sozinho.
+O app está publicado na **Vercel** em <https://rumotrip.com.br> (domínio no Registro.br; `rumo-ashy.vercel.app` redireciona). Cada push na `main` gera um deploy novo sozinho.
 
 Para recriar o projeto do zero:
 
