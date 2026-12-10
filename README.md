@@ -53,7 +53,7 @@ Depois abra <http://localhost:3000>.
    Use só o endereço do projeto. O painel também mostra a "URL da API REST" (`…/rest/v1/`); o app tolera esse sufixo, mas o certo é não usá-lo.
 4. Em **Authentication → URL Configuration**:
    - **Site URL:** o endereço publicado (`https://rumotrip.com.br`). É para onde o Supabase manda depois do login com Google e nos e-mails de confirmação e de recuperação de senha. Se ficar `localhost`, o login pelo celular termina em "não é possível acessar esse site".
-   - **Redirect URLs:** `https://rumotrip.com.br/**` e `http://localhost:3000/**`. Endereços fora dessa lista são ignorados, e o Supabase usa a Site URL no lugar.
+   - **Redirect URLs:** `https://rumotrip.com.br/**`, `https://www.rumotrip.com.br/**` e `http://localhost:3000/**`. Endereços fora dessa lista são ignorados, e o Supabase usa a Site URL no lugar.
 
 ### Login com Google (opcional)
 
@@ -67,7 +67,11 @@ Depois abra <http://localhost:3000>.
 3. No Supabase, em **Authentication → Sign In / Providers → Google**, ative o provedor, cole o Client ID e o Client Secret e salve. Deixe *Skip nonce checks* e *Allow users without an email* desligados.
 
 4. Para liberar o login a qualquer conta Google, em **Branding** preencha a página inicial (`https://rumotrip.com.br`), a Política de Privacidade (`/privacidade`), os Termos (`/termos`) e os domínios autorizados (`rumotrip.com.br` e o `xxxx.supabase.co`), e em **Público-alvo** clique em **Publicar app**.
-5. **Verificação de marca (opcional, para o logo aparecer na tela do Google):** verifique `https://rumotrip.com.br` no [Search Console](https://search.google.com/search-console) como *Prefixo do URL*, com uma conta **Proprietária** do projeto no Google Cloud. O arquivo de verificação é `public/googleab7c6d15e38e0d9a.html` — **não apague**. Espere 24 h e envie em **Central de verificação**.
+5. **Verificação de marca (opcional):** com a marca aprovada, a tela do Google mostra "Prosseguir para Rumo Trip" e o logo, em vez de `xxxx.supabase.co`.
+   - No [Search Console](https://search.google.com/search-console), com uma conta **Proprietária** do projeto no Google Cloud, adicione a propriedade do tipo **Domínio** `rumotrip.com.br`. O Google mostra um registro TXT (`google-site-verification=...`): crie-o no DNS da Hostinger (nome `@`) e clique em **Verificar**. Se falhar, espere até 1 h (cache de DNS) e tente de novo.
+   - Depois, em **Google Auth Platform → Central de verificação**, envie a marca para análise. A aprovação leva de dias a semanas.
+   - O arquivo `public/googleab7c6d15e38e0d9a.html` verificou o endereço antigo (`rumo-ashy.vercel.app`) — **não apague**.
+   - Alternativa paga: domínio próprio no Supabase (ex.: `auth.rumotrip.com.br`, complemento de US$ 10/mês, exige plano pago).
 
 Sem isso, o login por e-mail e senha continua funcionando normalmente.
 
@@ -100,11 +104,12 @@ A exclusão usa a função `delete_my_account()` (migração `20261120000010`): 
 | `redirect_uri_mismatch` no Google | A URI de redirecionamento no Google não é idêntica à callback do Supabase. |
 | "Acesso bloqueado" ou "app não verificado" | O e-mail não está em **Usuários de teste**. |
 | Depois do Google, cai em `localhost` ou em página que não abre | O domínio não está em **Redirect URLs**, ou a **Site URL** ainda é `localhost`. |
+| No iPhone, o app instalado abre com a barra do Safari | O ícone foi instalado pelo endereço antigo, que agora redireciona. Apague o ícone e adicione de novo pela **Tela de Início** a partir de `https://rumotrip.com.br`. Arquivos salvos offline e o login ficam por endereço: entre de novo e abra as viagens com internet. |
 | `{"message":"No API key found in request"}` | `VITE_SUPABASE_URL` com `/rest/v1/` no final, em versões antigas do app. |
 
 ## 3. Publicar (deixar online)
 
-O app está publicado na **Vercel** em <https://rumotrip.com.br> (domínio no Registro.br; `rumo-ashy.vercel.app` redireciona). Cada push na `main` gera um deploy novo sozinho.
+O app está publicado na **Vercel** em <https://rumotrip.com.br> (domínio registrado na Hostinger; `www.rumotrip.com.br` e `rumo-ashy.vercel.app` redirecionam para ele). Cada push na `main` gera um deploy novo sozinho.
 
 Para recriar o projeto do zero:
 
@@ -112,6 +117,24 @@ Para recriar o projeto do zero:
 2. Deixe o preset **TanStack Start** e os campos de build sem alteração. O Nitro gera o formato que a Vercel espera, e a pasta de saída indicada ali é ignorada.
 3. Em *Environment Variables*, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` para **Production and Preview**. Não precisa da integração "Supabase" da Vercel: ela criaria outro banco.
 4. Faça o deploy e cadastre o domínio gerado no Supabase (**Site URL** e **Redirect URLs**) e no Google (**Origens JavaScript autorizadas**).
+
+### Domínio próprio (`rumotrip.com.br`)
+
+1. **Vercel → projeto → Settings → Domains → Add Existing:**
+   - `rumotrip.com.br`, ligado a **Production**, com *Redirect apex domains to www* **desmarcado** (o principal fica sem `www`);
+   - `www.rumotrip.com.br`, com **Redirect to Another Domain → 308 Permanent Redirect → `rumotrip.com.br`**;
+   - em `rumo-ashy.vercel.app`, **Edit → Redirect to Another Domain → 308 → `rumotrip.com.br`**.
+2. **Hostinger → Domínios → rumotrip.com.br → DNS / Nameservers** (nameservers da Hostinger), com os valores que a Vercel mostrar em cada domínio:
+
+   | Tipo | Nome | Valor |
+   |---|---|---|
+   | A | `@` | `216.198.79.1` |
+   | CNAME | `www` | `f91c4cbf15b511ce.vercel-dns-017.com` |
+   | TXT | `@` | `google-site-verification=...` (Search Console) |
+
+   Os registros de e-mail que a Hostinger cria (`MX`, `v=spf1 -all`, `_dmarc`) podem ficar. Quando a Vercel mostrar *Valid Configuration*, o HTTPS é emitido sozinho.
+3. Atualize **Supabase → URL Configuration** (Site URL e Redirect URLs) e **Google Auth Platform → Branding** (página inicial, Privacidade, Termos e domínio autorizado `rumotrip.com.br`). O cliente OAuth não muda: o login passa pela callback do Supabase.
+4. Trocar de domínio muda a "origem" do app: login, cache offline e o PWA instalado ficam no endereço antigo. Reinstale o PWA pelo endereço novo.
 
 As variáveis `VITE_*` entram no código no momento do build. Se mudar alguma na Vercel, faça um **Redeploy**.
 
