@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Paperclip, Trash2, Upload } from "lucide-react";
 import { DateInput } from "@/components/ui/date-input";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -22,28 +22,32 @@ import { useCanEdit } from "./access";
 export type Form = any;
 export type Setter = (k: string, v: any) => void;
 
-export function Field({ label, children, className }: { label: string; children: ReactNode; className?: string | undefined }) {
-  return <div className={cn("space-y-1.5", className)}><Label className="text-xs text-muted-foreground">{label}</Label>{children}</div>;
+/** Rótulo + campo. Passe `htmlFor` com o id do campo para o rótulo virar o nome acessível dele. */
+export function Field({ label, children, className, htmlFor }: { label: string; children: ReactNode; className?: string | undefined; htmlFor?: string }) {
+  return <div className={cn("space-y-1.5", className)}><Label htmlFor={htmlFor} className="text-xs text-muted-foreground">{label}</Label>{children}</div>;
 }
 export function TextF({ f, set, k, label, type = "text", className, placeholder, list }: { f: Form; set: Setter; k: string; label: string; type?: string; className?: string | undefined; placeholder?: string; list?: string }) {
+  const id = useId();
   return (
-    <Field label={label} className={className}>
-      {type === "date" ? <DateInput value={f[k]} onValueChange={(d) => set(k, d || null)} aria-label={label} /> : (
-      <Input type={type} list={list} placeholder={placeholder} value={f[k] ?? ""} step={type === "number" ? "0.01" : undefined}
+    <Field label={label} className={className} htmlFor={id}>
+      {type === "date" ? <DateInput id={id} value={f[k]} onValueChange={(d) => set(k, d || null)} aria-label={label} /> : (
+      <Input id={id} type={type} list={list} placeholder={placeholder} value={f[k] ?? ""} step={type === "number" ? "0.01" : undefined}
         onChange={(e) => set(k, type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value)} />
       )}
     </Field>
   );
 }
 export function MoneyF({ f, set, k, label, currency, className, placeholder }: { f: Form; set: Setter; k: string; label: string; currency?: string | null; className?: string | undefined; placeholder?: string }) {
+  const id = useId();
   return (
-    <Field label={label} className={className}>
-      <MoneyInput currency={currency === undefined ? f.currency : currency} placeholder={placeholder} value={f[k]} onValueChange={(v) => set(k, v)} />
+    <Field label={label} className={className} htmlFor={id}>
+      <MoneyInput id={id} currency={currency === undefined ? f.currency : currency} placeholder={placeholder} value={f[k]} onValueChange={(v) => set(k, v)} />
     </Field>
   );
 }
 export function AreaF({ f, set, k, label, className, rows = 2 }: { f: Form; set: Setter; k: string; label: string; className?: string | undefined; rows?: number }) {
-  return <Field label={label} className={className}><Textarea rows={rows} value={f[k] ?? ""} onChange={(e) => set(k, e.target.value)} /></Field>;
+  const id = useId();
+  return <Field label={label} className={className} htmlFor={id}><Textarea id={id} rows={rows} value={f[k] ?? ""} onChange={(e) => set(k, e.target.value)} /></Field>;
 }
 export function SelectF({ f, set, k, label, options, className }: { f: Form; set: Setter; k: string; label: string; options: Record<string, string>; className?: string | undefined }) {
   return (

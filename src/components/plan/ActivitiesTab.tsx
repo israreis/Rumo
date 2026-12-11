@@ -37,7 +37,7 @@ export function ActivityDialog({ trip, row, onClose }: { trip: Trip; row: Form; 
           <Field label="Total"><p className="flex h-9 items-center font-semibold">{formatMoney(activityTotal(f as any), f.currency)}</p></Field>
           <FxF f={f} set={set} trip={trip.currency} />
           <PaymentFields f={f} set={set} />
-          <Field label="Comprado"><div className="flex h-9 items-center gap-2"><Switch checked={!!f.purchased} onCheckedChange={(v) => set("purchased", v)} /> {f.purchased ? "Sim" : "Não"}</div></Field>
+          <Field label="Comprado"><div className="flex h-9 items-center gap-2"><Switch aria-label="Comprado" checked={!!f.purchased} onCheckedChange={(v) => set("purchased", v)} /> {f.purchased ? "Sim" : "Não"}</div></Field>
           <TextF f={f} set={set} k="purchase_url" label="Link de compra" type="url" />
           <AttachmentF f={f} set={set} label="Ingresso / QR code" />
         </>

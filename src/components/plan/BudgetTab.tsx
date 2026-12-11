@@ -137,7 +137,7 @@ export function BudgetTab({ trip }: { trip: Trip }) {
               </>}
               <FxF f={f} set={set} trip={cur} />
               <Field label="Total"><p className="flex h-9 items-center font-semibold">{formatMoney(budgetItemAmount({ ...f, amount: Number(f.amount) || 0 }), f.currency)}</p></Field>
-              <Field label="Já pago"><div className="flex h-9 items-center gap-2"><Switch checked={!!f.paid} onCheckedChange={(v) => set("paid", v)} /> {f.paid ? "Sim" : "Não"}</div></Field>
+              <Field label="Já pago"><div className="flex h-9 items-center gap-2"><Switch aria-label="Já pago" checked={!!f.paid} onCheckedChange={(v) => set("paid", v)} /> {f.paid ? "Sim" : "Não"}</div></Field>
               <PaymentFields f={f} set={set} />
             </>
           )}
