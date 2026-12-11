@@ -211,6 +211,9 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
+    /* Ao rolar até um campo (validação "Preencha este campo", foco por Tab, âncoras), ele não
+       fica escondido atrás do cabeçalho fixo (~65px + área segura). */
+    scroll-padding-top: calc(env(safe-area-inset-top) + 5rem);
   }
 
   /* iOS Safari: campos de data/hora têm largura mínima própria e estouram o container */
