@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeftRight, Luggage, LogOut, Plus, Stamp as StampIcon, User } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ConverterDialog } from "@/components/ConverterDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo, Splash } from "@/components/Logo";
@@ -18,7 +18,11 @@ import { acceptPendingInvites } from "@/lib/sharing-api";
 import { cn } from "@/lib/utils";
 
 let invitesChecked = false;
-/** Já passou pelo login nesta abertura do app: daí em diante o carregamento diz "Carregando…". */
+/**
+ * Já passou pelo login nesta abertura do app: daí em diante o carregamento diz "Carregando…".
+ * Marcado quando o layout monta (não no beforeLoad): o servidor renderiza o "Entrando…" e o
+ * primeiro render do navegador precisa ser igual, senão a hidratação falha.
+ */
 let entered = false;
 
 export const Route = createFileRoute("/_authenticated")({
@@ -33,7 +37,6 @@ export const Route = createFileRoute("/_authenticated")({
       invitesChecked = true;
       acceptPendingInvites().catch(() => undefined);
     }
-    entered = true;
     return { user };
   },
   pendingComponent: () => (entered ? <Splash /> : <Splash full label="Entrando…" />),
@@ -55,6 +58,9 @@ function AppLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const name = profile?.full_name || user.email || "";
   const [converter, setConverter] = useState(false);
+  useEffect(() => {
+    entered = true;
+  }, []);
 
   async function signOut() {
     await qc.cancelQueries();
