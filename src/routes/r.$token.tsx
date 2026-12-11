@@ -43,6 +43,9 @@ function PublicItinerary() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["public-trip", token],
     queryFn: async () => {
+      // O token é uuid: um link cortado ou digitado errado faria o Postgres falhar (22P02) e o
+      // react-query repetir por ~10s antes de mostrar "Roteiro indisponível".
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)) return null;
       const { data, error } = await supabase.rpc("get_public_trip", { _token: token });
       if (error) throw error;
       return (data ?? null) as PublicTrip | null;
