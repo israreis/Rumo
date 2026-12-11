@@ -130,7 +130,7 @@ export function ExpensesTab({ trip }: { trip: Trip }) {
                     </div>
                     <div className="text-right text-sm">
                       <Money className="font-semibold" amount={Number(e.amount)} currency={e.currency} converted={Number(e.converted_amount)} trip={cur} />
-                      {Number(e.fees_pct) > 0 && <p className="text-xs text-muted-foreground">+{Number(e.fees_pct)}% taxas</p>}
+                      {Number(e.fees_pct) > 0 && <p className="text-xs text-muted-foreground">+{Number(e.fees_pct).toLocaleString("pt-BR")}% taxas</p>}
                     </div>
                   </button>
                 ))}

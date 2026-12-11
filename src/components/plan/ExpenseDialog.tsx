@@ -55,8 +55,8 @@ function ExpenseFields({ trip, f, set, fees }: { trip: Trip; f: Form; set: (k: s
 
   return (
     <>
-      <Field label="Valor" className="sm:col-span-1">
-        <MoneyInput autoFocus currency={f.currency} className="h-12 text-2xl font-semibold md:text-2xl" value={f.amount} onValueChange={(v) => set("amount", v)} />
+      <Field label="Valor" className="sm:col-span-1" htmlFor="expense-amount">
+        <MoneyInput id="expense-amount" autoFocus currency={f.currency} className="h-12 text-2xl font-semibold md:text-2xl" value={f.amount} onValueChange={(v) => set("amount", v)} />
       </Field>
       <CurrencyF f={f} set={set} />
       <FxF f={f} set={set} trip={trip.currency} />
