@@ -130,7 +130,7 @@ function PrintTrip() {
                 <div key={day} className="print-avoid">
                   <h3 className="flex items-baseline gap-2 border-b pb-1 text-lg font-medium">
                     <span>Dia {i + 1}</span>
-                    <span className="font-sans text-sm font-normal capitalize text-tinta-suave">{d ? format(d, "EEEE, dd 'de' MMMM", { locale: ptBR }) : day}</span>
+                    <span className="font-sans text-sm font-normal text-tinta-suave">{d ? capFirst(format(d, "EEEE, dd 'de' MMMM", { locale: ptBR })) : day}</span>
                   </h3>
                   {items.length ? (
                     <ul className="mt-2 space-y-1.5">
@@ -191,4 +191,9 @@ function PrintTrip() {
       </article>
     </div>
   );
+}
+
+/** "sábado, 20 de março" → "Sábado, 20 de março" (o `capitalize` do CSS faria "De Março"). */
+function capFirst(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }

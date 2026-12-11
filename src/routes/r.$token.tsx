@@ -114,7 +114,7 @@ function PublicItinerary() {
               <div key={day} className="rounded-[14px] border bg-card p-4 shadow-card sm:p-5">
                 <div className="flex items-baseline gap-3">
                   <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">Dia {i + 1}</span>
-                  <h2 className="text-lg capitalize">{d ? format(d, "EEEE, dd 'de' MMMM", { locale: ptBR }) : day}</h2>
+                  <h2 className="text-lg">{d ? capFirst(format(d, "EEEE, dd 'de' MMMM", { locale: ptBR })) : day}</h2>
                 </div>
                 {items.length ? (
                   <ul className="mt-3 space-y-2.5">
@@ -151,4 +151,9 @@ function PublicItinerary() {
       </main>
     </div>
   );
+}
+
+/** "sábado, 20 de março" → "Sábado, 20 de março" (o `capitalize` do CSS faria "De Março"). */
+function capFirst(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
