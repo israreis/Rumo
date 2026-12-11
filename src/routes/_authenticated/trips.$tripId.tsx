@@ -91,9 +91,9 @@ function TripPage() {
         <div className="aspect-[16/10] sm:aspect-[21/8]"><TripCover url={trip.cover_url} /></div>
         <div className="absolute inset-0 bg-cover-fade" />
         <div className="absolute right-3 top-3 flex gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setSharing(true)}><Share2 /> <span className="hidden sm:inline">Compartilhar</span></Button>
+          <Button variant="secondary" size="sm" aria-label="Compartilhar" onClick={() => setSharing(true)}><Share2 /> <span className="hidden sm:inline">Compartilhar</span></Button>
           <ExportMenu trip={trip} />
-          {canEdit && <Button asChild variant="secondary" size="sm"><Link to="/trips/$tripId/edit" params={{ tripId }}><Pencil /> <span className="hidden sm:inline">Editar</span></Link></Button>}
+          {canEdit && <Button asChild variant="secondary" size="sm"><Link to="/trips/$tripId/edit" params={{ tripId }} aria-label="Editar"><Pencil /> <span className="hidden sm:inline">Editar</span></Link></Button>}
           {role === "owner" && <div className="rounded-md bg-secondary"><TripActions trip={trip} afterDelete={() => navigate({ to: "/trips" })} /></div>}
         </div>
         <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8">

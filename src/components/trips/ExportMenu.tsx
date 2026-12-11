@@ -62,7 +62,7 @@ export function ExportMenu({ trip, variant = "secondary" }: { trip: Trip; varian
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant={variant} size="sm"><Download /> <span className="hidden sm:inline">Exportar</span></Button>
+        <Button variant={variant} size="sm" aria-label="Exportar"><Download /> <span className="hidden sm:inline">Exportar</span></Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuLabel>Levar a viagem com você</DropdownMenuLabel>
