@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { themeInitScript } from "../lib/theme";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmHost } from "@/components/ConfirmDialog";
 import { LogoMark } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { persistQueryCache } from "@/lib/query-persist";
@@ -218,6 +219,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster richColors position="top-center" />
+      <ConfirmHost />
     </QueryClientProvider>
   );
 }

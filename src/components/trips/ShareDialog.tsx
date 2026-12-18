@@ -16,6 +16,7 @@ import {
 } from "@/lib/sharing-api";
 import { safeAvatar } from "@/lib/safe-file";
 import type { Trip } from "@/lib/trips-api";
+import { confirmDialog } from "@/components/ConfirmDialog";
 
 type Grant = Exclude<TripRole, "owner">;
 
@@ -134,7 +135,7 @@ export function ShareDialog({ trip, open, onOpenChange, role }: { trip: Trip; op
                       <Button
                         variant="ghost" size="icon" aria-label={`Remover ${name}`}
                         onClick={async () => {
-                          if (!confirm(`Remover ${name} desta viagem?`)) return;
+                          if (!(await confirmDialog({ title: `Remover ${name} desta viagem?`, description: "A pessoa perde o acesso à viagem. Você pode convidá-la de novo depois.", confirmLabel: "Remover" }))) return;
                           try { await removeMember(trip.id, m.user_id); refresh(); } catch (e) { toast.error((e as Error).message); }
                         }}
                       ><Trash2 className="text-destructive" /></Button>

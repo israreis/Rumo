@@ -128,7 +128,7 @@ export function EditDialog({ table, tripId, open, onOpenChange, title, initial, 
     } finally { setSaving(false); }
   }
   async function remove() {
-    if (!confirm("Excluir este item?")) return;
+    if (!(await confirmDialog({ title: "Excluir este item?", description: "Esta ação não pode ser desfeita." }))) return;
     try {
       await deleteRow(table, f.id);
       toast.success("Excluído");
@@ -176,6 +176,7 @@ import { useEffect as _useEffect, useRef as _useRef } from "react";
 import { convert, fetchRate } from "@/lib/fx";
 import { formatMoney as _fm } from "@/lib/trip-utils";
 import { RefreshCw } from "lucide-react";
+import { confirmDialog } from "@/components/ConfirmDialog";
 
 /** Original value plus the trip-currency equivalent when currencies differ. */
 export function Money({ amount, currency, converted, trip, className }: { amount: number | null | undefined; currency: string; converted?: number | null | undefined; trip: string; className?: string | undefined }) {
