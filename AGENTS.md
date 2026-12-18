@@ -17,7 +17,8 @@ App pessoal de planejamento de viagens (PWA). TanStack Start + React 19 + Tailwi
 - Bucket privado `media`. Anexos e recibos (`uploadTripFile`): `{userId}/trips/{tripId}/...`, o banco guarda só `storage://media/<caminho>` e quem abre pede um link de 5 min, liberado por `can_view_trip_file` a quem ainda é membro; mostre-os sempre com `FileViewer`/`StoredImage`. Capas e fotos de perfil (`uploadImage`) e anexos antigos são signed URLs de longa duração. Foto de perfil de outra pessoa passa por `safeAvatar`.
 - Login com PKCE (`flowType` em `client.ts`): links de e-mail só abrem sessão no navegador que os pediu; nos outros, confirmam o e-mail e levam ao login (`/auth?confirmed=1`).
 - Dados no aparelho pertencem a uma conta (`src/lib/device-owner.ts`, `session-data.ts`): `enterAccount` roda no `beforeLoad` logado e apaga caches de outra conta; `leaveAccount` ao sair. Cache novo com dados do usuário precisa entrar nessa limpeza.
-- Novos usuários ganham a viagem de exemplo (Lisboa e Porto) pelo trigger `handle_new_user`, não pelo app.
+- Novos usuários não ganham mais viagem de exemplo: `handle_new_user` só cria o perfil (migração `20261218000013_no_sample_trip`).
+- A cidade de cada dia do Roteiro é editável ali mesmo (`DayCityPicker`): `planDayCity` (`src/lib/day-city.ts`) reagrupa os dias em trechos seguidos da mesma cidade e recalcula chegada/saída dos destinos (saída = dia em que o próximo trecho começa), reaproveitando linhas, criando trechos novos e removendo cidades que ficam sem dias; `applyDestPlan` grava.
 - Status da viagem é derivado das datas em `computeStatus`, a menos que `status_override` esteja definido.
 - Instantes de transporte são UTC + fuso IANA de cada ponta; a UI converte com `src/lib/tz.ts`.
 - O roteiro é derivado no cliente (`src/lib/itinerary.ts` e `src/lib/agenda.ts`): transportes/check-ins são itens automáticos só leitura; só atividades e `itinerary_events` são arrastáveis e persistem `position` + data.

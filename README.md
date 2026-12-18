@@ -44,7 +44,7 @@ Depois abra <http://localhost:3000>.
 ## 2. Criar o banco no Supabase (uma vez)
 
 1. Crie uma conta gratuita em [supabase.com](https://supabase.com) e um **novo projeto** (região sugerida: São Paulo).
-2. Abra **SQL Editor → New query**, cole todo o conteúdo de [`supabase/setup.sql`](supabase/setup.sql) e clique em **Run**. Isso cria as tabelas, as regras de segurança (RLS), o bucket de arquivos e a viagem de exemplo que todo usuário novo recebe.
+2. Abra **SQL Editor → New query**, cole todo o conteúdo de [`supabase/setup.sql`](supabase/setup.sql) e clique em **Run**. Isso cria as tabelas, as regras de segurança (RLS), e o bucket de arquivos. Usuários novos começam sem viagens.
 3. Em **Project Settings → API**, copie a **Project URL** e a **Publishable key** (ou a `anon` key) para o seu `.env`:
    ```
    VITE_SUPABASE_URL="https://xxxx.supabase.co"

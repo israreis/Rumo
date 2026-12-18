@@ -1,6 +1,7 @@
 import { fileRef } from "@/lib/safe-file";
 import { supabase } from "@/integrations/supabase/client";
 import type { TripStatus } from "./trip-utils";
+import type { DestPlan } from "./day-city";
 
 export type Destination = {
   id?: string;
@@ -210,4 +211,21 @@ export async function changeTripDays(trip: Trip, edge: "start" | "end", delta: 1
     const { error: e } = await supabase.from("trip_destinations").update({ arrival_date: a, departure_date: dep }).eq("id", d.id);
     if (e) throw e;
   }));
+}
+
+/** Grava o resultado de `planDayCity` (src/lib/day-city.ts): atualiza, cria e remove destinos. */
+export async function applyDestPlan(tripId: string, plan: DestPlan) {
+  for (const u of plan.updates) {
+    const { id, ...rest } = u;
+    const { error } = await supabase.from("trip_destinations").update(rest).eq("id", id).eq("trip_id", tripId);
+    if (error) throw error;
+  }
+  if (plan.inserts.length) {
+    const { error } = await supabase.from("trip_destinations").insert(plan.inserts.map((r) => ({ ...r, trip_id: tripId })));
+    if (error) throw error;
+  }
+  if (plan.deletes.length) {
+    const { error } = await supabase.from("trip_destinations").delete().in("id", plan.deletes).eq("trip_id", tripId);
+    if (error) throw error;
+  }
 }

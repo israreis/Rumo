@@ -9,7 +9,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { AlertTriangle, BedDouble, CalendarMinus, Eye, EyeOff, CalendarPlus, CalendarRange, GripVertical, Heart, LogOut, MapPin, Plus } from "lucide-react";
+import { AlertTriangle, BedDouble, CalendarMinus, Eye, EyeOff, CalendarPlus, CalendarRange, GripVertical, Heart, LogOut, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useCanEdit } from "./access";
@@ -27,6 +27,7 @@ import { ACTIVITY_ICON, EVENT_ICON, TRANSPORT_ICON } from "./icons";
 import { Stamp } from "@/components/Stamp";
 import { tripStamps } from "@/lib/stamps";
 import { useTripWeather, weatherLabel } from "@/lib/weather";
+import { DayCityPicker } from "./DayCityPicker";
 import type { MapPoint } from "./DayMap";
 
 const DayMap = lazy(() => import("./DayMap"));
@@ -236,7 +237,7 @@ export function ItineraryTab({ trip }: { trip: Trip }) {
                 <header className="mb-3 flex flex-wrap items-center gap-2">
                   <span className="rounded-lg bg-primary px-2 py-1 text-xs font-bold text-primary-foreground">Dia {i + 1}</span>
                   <h3 className="text-lg font-semibold capitalize">{format(toDate(day)!, "EEE, dd/MM", { locale: ptBR })}</h3>
-                  {dest && <span className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5" />{dest.city}</span>}
+                  <DayCityPicker trip={trip} day={day} days={days} current={dest} canEdit={canEdit} />
                   {weather.get(day) && (() => { const w = weather.get(day)!; const { icon: WIcon, label } = weatherLabel(w.code); return (
                     <span title={`${label}${w.rain != null ? ` · chuva ${w.rain}%` : ""}`} className="flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums">
                       <WIcon className="size-3.5 text-primary" aria-label={label} />{w.max}° <span className="text-muted-foreground">{w.min}°</span>
