@@ -213,19 +213,32 @@ export async function changeTripDays(trip: Trip, edge: "start" | "end", delta: 1
   }));
 }
 
-/** Grava o resultado de `planDayCity` (src/lib/day-city.ts): atualiza, cria e remove destinos. */
-export async function applyDestPlan(tripId: string, plan: DestPlan) {
+/**
+ * Grava o resultado de `planDayCity` (src/lib/day-city.ts): atualiza, cria e remove destinos.
+ * Tudo vai em paralelo (uma ida à rede no lugar de uma por destino); só linhas que mudaram são enviadas.
+ */
+export async function applyDestPlan(tripId: string, plan: DestPlan, before: Destination[] = []) {
+  const same = (u: DestPlan["updates"][number]) => {
+    const b = before.find((d) => d.id === u.id) as (Destination & { position?: number }) | undefined;
+    return !!b && b.arrival_date === u.arrival_date && b.departure_date === u.departure_date && (b.position ?? -1) === u.position;
+  };
+  const jobs: PromiseLike<{ error: unknown }>[] = [];
   for (const u of plan.updates) {
+    if (same(u)) continue;
     const { id, ...rest } = u;
-    const { error } = await supabase.from("trip_destinations").update(rest).eq("id", id).eq("trip_id", tripId);
-    if (error) throw error;
+    jobs.push(supabase.from("trip_destinations").update(rest).eq("id", id).eq("trip_id", tripId));
   }
-  if (plan.inserts.length) {
-    const { error } = await supabase.from("trip_destinations").insert(plan.inserts.map((r) => ({ ...r, trip_id: tripId })));
-    if (error) throw error;
-  }
-  if (plan.deletes.length) {
-    const { error } = await supabase.from("trip_destinations").delete().in("id", plan.deletes).eq("trip_id", tripId);
-    if (error) throw error;
-  }
+  if (plan.inserts.length) jobs.push(supabase.from("trip_destinations").insert(plan.inserts.map((r) => ({ ...r, trip_id: tripId }))));
+  if (plan.deletes.length) jobs.push(supabase.from("trip_destinations").delete().in("id", plan.deletes).eq("trip_id", tripId));
+  const results = await Promise.all(jobs);
+  const failed = results.find((r) => r.error);
+  if (failed) throw failed.error;
+}
+
+/** Como a lista de destinos fica depois do plano — para mostrar na tela antes de o servidor responder. */
+export function destinationsAfter(dests: Destination[], plan: DestPlan): Destination[] {
+  const touched = new Set([...plan.updates.map((u) => u.id), ...plan.deletes]);
+  const undated = dests.filter((d) => !d.id || !touched.has(d.id));
+  const rows = [...plan.updates, ...plan.inserts.map((r, i) => ({ ...r, id: `tmp-${i}` }))].sort((a, b) => a.position - b.position);
+  return [...rows, ...undated.filter((d) => !d.arrival_date)];
 }

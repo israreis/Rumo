@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { COUNTRY_NAMES, countryInfo } from "@/lib/countries";
 import { cityKey, planDayCity, type CityChoice, type DestPlan } from "@/lib/day-city";
-import { applyDestPlan, type Destination, type Trip } from "@/lib/trips-api";
+import { applyDestPlan, destinationsAfter, type Destination, type Trip } from "@/lib/trips-api";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,7 +22,6 @@ export function DayCityPicker({ trip, day, days, current, canEdit }: {
   const [adding, setAdding] = useState(false);
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("");
-  const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<{ plan: DestPlan; choice: CityChoice; removed: string[] } | null>(null);
 
   const label = current ? current.city : "Definir cidade";
@@ -46,18 +45,22 @@ export function DayCityPicker({ trip, day, days, current, canEdit }: {
     void apply(plan, choice);
   }
 
+  // Mostra a troca na hora (cache local) e grava em segundo plano; se falhar, volta como estava.
   async function apply(plan: DestPlan, choice: CityChoice) {
-    setBusy(true);
+    const key = ["trips", trip.id];
+    const before = qc.getQueryData<Trip>(key);
+    qc.setQueryData<Trip>(key, (t) => (t ? { ...t, trip_destinations: destinationsAfter(t.trip_destinations, plan) } : t));
+    setOpen(false);
+    reset();
     try {
-      await applyDestPlan(trip.id, plan);
-      await Promise.all([qc.invalidateQueries({ queryKey: ["trips", trip.id] }), qc.invalidateQueries({ queryKey: ["trips"], exact: true })]);
+      await applyDestPlan(trip.id, plan, dests);
       toast.success(`Dia passou para ${choice.city}`);
-      setOpen(false);
-      reset();
     } catch {
+      if (before) qc.setQueryData(key, before);
       toast.error("Não foi possível trocar a cidade.");
     } finally {
-      setBusy(false);
+      void qc.invalidateQueries({ queryKey: key });
+      void qc.invalidateQueries({ queryKey: ["trips"], exact: true });
     }
   }
 
@@ -81,8 +84,8 @@ export function DayCityPicker({ trip, day, days, current, canEdit }: {
           <div className="space-y-3 p-1 text-sm">
             <p><b>{pending.removed.join(", ")}</b> {pending.removed.length > 1 ? "ficam" : "fica"} sem nenhum dia e {pending.removed.length > 1 ? "saem" : "sai"} da viagem.</p>
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="ghost" onClick={() => setPending(null)} disabled={busy}>Voltar</Button>
-              <Button size="sm" onClick={() => apply(pending.plan, pending.choice)} disabled={busy}>Trocar mesmo assim</Button>
+              <Button size="sm" variant="ghost" onClick={() => setPending(null)}>Voltar</Button>
+              <Button size="sm" onClick={() => apply(pending.plan, pending.choice)}>Trocar mesmo assim</Button>
             </div>
           </div>
         ) : (
@@ -93,8 +96,8 @@ export function DayCityPicker({ trip, day, days, current, canEdit }: {
                 const on = !!current && cityKey(current) === cityKey(c);
                 return (
                   <li key={cityKey(c)}>
-                    <button type="button" disabled={busy} onClick={() => choose(c)}
-                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent disabled:opacity-50">
+                    <button type="button" onClick={() => choose(c)}
+                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent">
                       <Check className={cn("size-4 shrink-0", on ? "text-primary" : "invisible")} />
                       <span className="min-w-0 flex-1 truncate">{c.city}{c.country && <span className="text-muted-foreground"> · {c.country}</span>}</span>
                     </button>
@@ -109,7 +112,7 @@ export function DayCityPicker({ trip, day, days, current, canEdit }: {
                 <datalist id="day-city-countries">{COUNTRY_NAMES.map((n) => <option key={n} value={n} />)}</datalist>
                 <div className="flex justify-end gap-2">
                   <Button type="button" size="sm" variant="ghost" onClick={() => setAdding(false)}>Cancelar</Button>
-                  <Button type="submit" size="sm" disabled={busy || !city.trim()}>Usar esta cidade</Button>
+                  <Button type="submit" size="sm" disabled={!city.trim()}>Usar esta cidade</Button>
                 </div>
               </form>
             ) : (
