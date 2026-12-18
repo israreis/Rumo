@@ -15,7 +15,8 @@ import { themeInitScript } from "../lib/theme";
 import { Toaster } from "@/components/ui/sonner";
 import { LogoMark } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
-import { clearPersistedQueryCache, persistQueryCache } from "@/lib/query-persist";
+import { persistQueryCache } from "@/lib/query-persist";
+import { enterAccount, leaveAccount } from "@/lib/session-data";
 
 function NotFoundComponent() {
   return (
@@ -197,16 +198,17 @@ function RootComponent() {
       const id = session?.user.id ?? null;
       if (event === "SIGNED_OUT") {
         current = null;
-        clearPersistedQueryCache();
+        void leaveAccount(queryClient);
         router.invalidate();
         return;
       }
       if (event === "USER_UPDATED") { router.invalidate(); return; }
-      if (event !== "SIGNED_IN" || id === current) return;
-      if (current) { queryClient.clear(); clearPersistedQueryCache(); }
+      if (event !== "SIGNED_IN" || !id || id === current) return;
       current = id;
-      router.invalidate();
-      queryClient.invalidateQueries();
+      void enterAccount(queryClient, id).then(() => {
+        router.invalidate();
+        queryClient.invalidateQueries();
+      });
     });
     return () => { stop(); data.subscription.unsubscribe(); };
   }, [router, queryClient]);

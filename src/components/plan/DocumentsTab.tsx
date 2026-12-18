@@ -136,7 +136,7 @@ export function DocumentsTab({ trip }: { trip: Trip }) {
             <TextF f={f} set={set} k="expires_at" label="Validade" type="date" />
             {(f.kind === "insurance" || f.kind === "visa" || f.kind === "other") && <TextF f={f} set={set} k="issuer" label={f.kind === "insurance" ? "Seguradora" : f.kind === "other" ? "Descrição" : "País/emissor"} />}
             {f.kind === "insurance" && <TextF f={f} set={set} k="phone" label="Telefone de emergência" type="tel" />}
-            <AttachmentF f={f} set={set} label="Arquivo (PDF ou imagem) — fica salvo no aparelho para abrir sem internet" />
+            <AttachmentF f={f} set={set} tripId={trip.id} label="Arquivo (PDF ou imagem) — fica salvo no aparelho para abrir sem internet" />
             <AreaF f={f} set={set} k="notes" label="Observações" className="sm:col-span-2" />
           </>}
         </EditDialog>

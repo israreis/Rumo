@@ -14,6 +14,7 @@ import {
   createInvite, deleteInvite, inviteLink, invitesQuery, membersQuery, publicLink, removeMember, ROLE_LABEL, setMemberRole,
   setPublicLink, shareOrCopy,
 } from "@/lib/sharing-api";
+import { safeAvatar } from "@/lib/safe-file";
 import type { Trip } from "@/lib/trips-api";
 
 type Grant = Exclude<TripRole, "owner">;
@@ -109,7 +110,7 @@ export function ShareDialog({ trip, open, onOpenChange, role }: { trip: Trip; op
               return (
                 <li key={m.user_id} className="flex items-center gap-3 p-3">
                   <Avatar className="size-9">
-                    <AvatarImage src={m.avatar_url ?? undefined} alt="" />
+                    <AvatarImage src={safeAvatar(m.avatar_url)} alt="" />
                     <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">

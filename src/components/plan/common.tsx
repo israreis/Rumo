@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Paperclip, Trash2, Upload } from "lucide-react";
+import { Trash2, Upload } from "lucide-react";
 import { DateInput } from "@/components/ui/date-input";
 import { useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -13,10 +13,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { CURRENCIES } from "@/lib/trip-utils";
 import { deleteRow, saveRow, type PlanTable } from "@/lib/plan-api";
-import { uploadImage } from "@/lib/trips-api";
+import { uploadTripFile } from "@/lib/trips-api";
 import { isNetworkError } from "@/lib/offline-queue";
 import { cn } from "@/lib/utils";
 import { useCanEdit } from "./access";
+import { FileViewer } from "./FileViewer";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Form = any;
@@ -63,12 +64,12 @@ export function CurrencyF({ f, set, className }: { f: Form; set: Setter; classNa
   return <SelectF f={f} set={set} k="currency" label="Moeda" className={className} options={Object.fromEntries(CURRENCIES.map((c) => [c, currencyLabel(c)]))} />;
 }
 
-export function AttachmentF({ f, set, k = "attachment_url", label = "Anexo" }: { f: Form; set: Setter; k?: string; label?: string }) {
+export function AttachmentF({ f, set, tripId, k = "attachment_url", label = "Anexo" }: { f: Form; set: Setter; tripId: string; k?: string; label?: string }) {
   const [busy, setBusy] = useState(false);
   async function onFile(file?: File) {
     if (!file) return;
     setBusy(true);
-    try { set(k, await uploadImage(file, "attachments")); } catch { toast.error("Falha ao enviar o arquivo."); } finally { setBusy(false); }
+    try { set(k, await uploadTripFile(file, tripId)); } catch { toast.error("Falha ao enviar o arquivo."); } finally { setBusy(false); }
   }
   return (
     <Field label={label} className="sm:col-span-2">
@@ -79,7 +80,7 @@ export function AttachmentF({ f, set, k = "attachment_url", label = "Anexo" }: {
           </label>
         </Button>
         {f[k] && <>
-          <a href={f[k]} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><Paperclip className="size-3.5" /> Ver anexo</a>
+          <FileViewer url={f[k]} title={label} link="Ver anexo" />
           <Button type="button" variant="ghost" size="sm" onClick={() => set(k, null)}>Remover</Button>
         </>}
       </div>
@@ -88,8 +89,7 @@ export function AttachmentF({ f, set, k = "attachment_url", label = "Anexo" }: {
 }
 
 export function AttachmentLink({ url }: { url: string | null }) {
-  if (!url) return null;
-  return <a href={url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-xs text-primary hover:underline"><Paperclip className="size-3" /> Anexo</a>;
+  return <FileViewer url={url} title="Anexo" link="Anexo" />;
 }
 
 /** Dialog that edits one row of a plan table; `prepare` can enrich the row (e.g. geocode) before saving. */

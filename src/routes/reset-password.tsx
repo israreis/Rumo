@@ -30,7 +30,7 @@ function ResetPassword() {
     setLoading(true);
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
-    if (error) return void toast.error("Link inválido ou expirado. Solicite um novo.");
+    if (error) return void toast.error("Link inválido, expirado ou aberto em outro navegador. Em Entrar > Esqueci a senha, use o código do e-mail.");
     toast.success("Senha atualizada!");
     navigate({ to: "/trips" });
   }

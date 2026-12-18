@@ -9,13 +9,15 @@ import { Logo, LogoMark, Splash } from "@/components/Logo";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import hero from "@/assets/auth-escocia.webp";
 
-type AuthSearch = { redirect?: string; oauth?: 1 };
+type AuthSearch = { redirect?: string; oauth?: 1; confirmed?: 1 };
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): AuthSearch => ({
     ...(typeof s["redirect"] === "string" && s["redirect"].startsWith("/") ? { redirect: s["redirect"] } : {}),
     // Volta do Google: a tela mostra "Entrando…" desde o servidor, sem piscar o formulário.
     ...(s["oauth"] === 1 || s["oauth"] === "1" ? { oauth: 1 as const } : {}),
+    // Volta do link de confirmação do cadastro.
+    ...(s["confirmed"] === 1 || s["confirmed"] === "1" ? { confirmed: 1 as const } : {}),
   }),
   head: () => ({
     meta: [
@@ -34,7 +36,7 @@ type Mode = "login" | "signup" | "forgot";
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { redirect, oauth } = Route.useSearch();
+  const { redirect, oauth, confirmed } = Route.useSearch();
   const [returning, setReturning] = useState(!!oauth);
   const target = redirect && !redirect.startsWith("//") ? redirect : "/trips";
   const [mode, setMode] = useState<Mode>("login");
@@ -55,7 +57,11 @@ function AuthPage() {
       // Voltou do Google sem sessão (cancelou ou deu erro): mostra o formulário de novo.
       const url = new URL(window.location.href);
       const failed = url.searchParams.get("error_description") ?? new URLSearchParams(url.hash.slice(1)).get("error_description");
-      if (failed) toast.error("Não foi possível entrar com o Google.");
+      if (confirmed) {
+        // O link confirma o e-mail em qualquer aparelho, mas só entra sozinho no navegador do cadastro.
+        if (failed) toast.error("Link inválido ou expirado. Se já confirmou o e-mail, é só entrar.", { id: "confirmado" });
+        else toast.success("E-mail confirmado. Agora é só entrar.", { id: "confirmado" });
+      } else if (failed) toast.error("Não foi possível entrar com o Google.");
       setReturning(false);
     });
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -63,7 +69,7 @@ function AuthPage() {
     });
 
   return () => data.subscription.unsubscribe();
-  }, [navigate, target]);
+  }, [navigate, target, confirmed]);
 
   async function submit(e: React.FormEvent): Promise<void> {
     e.preventDefault();
@@ -77,7 +83,7 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + target, data: { full_name: name } },
+          options: { emailRedirectTo: `${window.location.origin}/auth?confirmed=1${redirect ? `&redirect=${encodeURIComponent(target)}` : ""}`, data: { full_name: name } },
         });
         if (error) throw error;
         setSent("Enviamos um link de confirmação para o seu e-mail. Confirme para entrar.");

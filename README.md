@@ -95,9 +95,9 @@ Recuperar senha (tela de login) e excluir a conta (Perfil) pedem um **código en
      <p>Use este código no Rumo Trip: <b style="font-size:24px;letter-spacing:4px">{{ .Token }}</b></p>
      <p>Ele vale por pouco tempo e só pode ser usado uma vez.</p>
      ```
-   - **Confirm signup** pode continuar com link (`{{ .ConfirmationURL }}`), só traduzido.
+   - **Confirm signup** pode continuar com link (`{{ .ConfirmationURL }}`), só traduzido. Aberto no navegador do cadastro, ele já entra; em outro aparelho, confirma o e-mail e pede o login.
 
-A exclusão usa a função `delete_my_account()` (migração `20261120000010`): rode `supabase/setup.sql` de novo, ou só essa migração, no SQL Editor.
+A exclusão usa a função `delete_my_account()`, atualizada na migração `20261218000012`: rode no SQL Editor só as migrações que ainda faltam no seu projeto.
 
 | Sintoma | Causa |
 | --- | --- |

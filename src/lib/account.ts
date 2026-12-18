@@ -35,6 +35,10 @@ export async function verifyAccountCode(email: string, code: string) {
  * (função delete_my_account), e por fim a sessão local.
  */
 export async function deleteMyAccount(userId: string) {
+  // O banco também exige o código recente; confere antes para não apagar arquivos à toa.
+  const { data: verified, error: e1 } = await supabase.rpc("recently_verified_by_code");
+  if (e1) throw new Error("Não foi possível excluir a conta. Tente novamente.");
+  if (!verified) throw new Error("O código expirou. Feche esta janela e peça um novo.");
   const files = await listFiles("media", userId);
   for (let i = 0; i < files.length; i += 100) {
     await supabase.storage.from("media").remove(files.slice(i, i + 100));

@@ -13,11 +13,11 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { profileQuery } from "@/lib/profile";
-import { clearPersistedQueryCache } from "@/lib/query-persist";
+import { enterAccount, leaveAccount } from "@/lib/session-data";
 import { acceptPendingInvites } from "@/lib/sharing-api";
 import { cn } from "@/lib/utils";
 
-let invitesChecked = false;
+let invitesCheckedFor: string | null = null;
 /**
  * Já passou pelo login nesta abertura do app: daí em diante o carregamento diz "Carregando…".
  * Marcado quando o layout monta (não no beforeLoad): o servidor renderiza o "Entrando…" e o
@@ -27,14 +27,16 @@ let entered = false;
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async ({ location }) => {
+  beforeLoad: async ({ location, context }) => {
     // Sessão local (sem ida à rede a cada troca de tela); o servidor valida o token em toda consulta.
     const { data: s } = await supabase.auth.getSession();
     const user = s.session?.user;
     if (!user) throw redirect({ to: "/auth", search: { redirect: location.href } });
+    // Antes de qualquer consulta: nada do que outra conta deixou no aparelho pode aparecer.
+    await enterAccount(context.queryClient, user.id);
     // Invites sent to this e-mail become trips in the list, once per app start.
-    if (!invitesChecked) {
-      invitesChecked = true;
+    if (invitesCheckedFor !== user.id) {
+      invitesCheckedFor = user.id;
       acceptPendingInvites().catch(() => undefined);
     }
     return { user };
@@ -64,12 +66,9 @@ function AppLayout() {
 
   async function signOut() {
     await qc.cancelQueries();
-    qc.clear();
-    navigator.serviceWorker?.controller?.postMessage("clear-data");
-    if (typeof caches !== "undefined") caches.delete("rumo-docs").catch(() => undefined);
-    invitesChecked = false;
+    await leaveAccount(qc);
+    invitesCheckedFor = null;
     entered = false;
-    clearPersistedQueryCache();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }

@@ -9,6 +9,18 @@ describe("toCsv", () => {
   });
 });
 
+describe("texto hostil nas exportações", () => {
+  it("neutraliza fórmulas no CSV sem mexer nos números", () => {
+    const linhas = toCsv(["A", "B"], [["=HYPERLINK(1)", -5], ["+55 11", 1], ["@x", 1], ["-1+1", 1], ["a=b", 1]]).slice(1).split("\r\n");
+    expect(linhas.slice(1)).toEqual(["'=HYPERLINK(1);-5,00", "'+55 11;1,00", "'@x;1,00", "'-1+1;1,00", "a=b;1,00"]);
+  });
+  it("não deixa quebra de linha nenhuma criar campos no calendário", () => {
+    const ics = buildIcs({ tripName: "T\rATTENDEE:a\r\nX:b\nY:c\u2028Z:d", tripId: "t", dayTz: () => "UTC", days: [] });
+    expect(ics.split(/[\r\n\u2028]+/).filter((l) => /^(ATTENDEE|X:|Y:|Z:)/.test(l))).toEqual([]);
+    expect(ics).toContain("X-WR-CALNAME:T\\nATTENDEE:a\\nX:b\\nY:c Z:d");
+  });
+});
+
 describe("slug", () => {
   it("strips accents and symbols", () => {
     expect(slug("Lisboa & Porto — Verão!")).toBe("lisboa-porto-verao");

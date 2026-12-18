@@ -23,6 +23,9 @@ function createSupabaseClient() {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
+      // PKCE: um link só abre sessão no navegador que pediu o login. Sem isso, um link pronto
+      // (#access_token=…) colocaria a pessoa, sem perceber, na conta de quem o enviou.
+      flowType: "pkce",
     },
   });
 }

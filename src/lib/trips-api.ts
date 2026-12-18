@@ -1,3 +1,4 @@
+import { fileRef } from "@/lib/safe-file";
 import { supabase } from "@/integrations/supabase/client";
 import type { TripStatus } from "./trip-utils";
 
@@ -152,7 +153,20 @@ export async function deleteTrip(id: string) {
   if (error) throw error;
 }
 
-/** Uploads to the user's private folder and returns a long-lived viewing link. */
+/**
+ * Anexo de viagem (documento, passagem, recibo). Fica em {userId}/trips/{tripId}/ e devolve só a
+ * referência: quem abre pede um link curto, liberado apenas para quem ainda é membro da viagem.
+ */
+export async function uploadTripFile(file: File, tripId: string): Promise<string> {
+  const { data: u } = await supabase.auth.getUser();
+  const ext = /\.([a-z0-9]{1,5})$/i.exec(file.name)?.[1]?.toLowerCase() ?? "bin";
+  const path = `${u.user!.id}/trips/${tripId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+  if (error) throw error;
+  return fileRef(path);
+}
+
+/** Capas e fotos de perfil: pasta do usuário, com link de longa duração (aparecem no link público). */
 export async function uploadImage(file: File, folder: string): Promise<string> {
   const { data: u } = await supabase.auth.getUser();
   const ext = file.name.split(".").pop() || "jpg";

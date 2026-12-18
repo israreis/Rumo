@@ -1,14 +1,15 @@
-import { Download, Eye, Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Download, Eye, Loader2, Paperclip } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { localFileUrl, UnsafeFileError } from "@/lib/offline-files";
 
 /**
  * Mostra o anexo. O arquivo é lido do aparelho quando já está salvo (funciona sem internet)
- * e exibido como blob local, inclusive PDFs.
+ * e exibido como blob local, inclusive PDFs. Com `link`, o gatilho é um texto discreto em vez de
+ * botão (um <a>, que segue funcionando nos formulários somente leitura).
  */
-export function FileViewer({ url, title }: { url: string | null; title: string }) {
+export function FileViewer({ url, title, link }: { url: string | null; title: string; link?: string }) {
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<{ src: string; type: string } | null>(null);
   const [failed, setFailed] = useState<"unsafe" | "offline" | null>(null);
@@ -28,7 +29,12 @@ export function FileViewer({ url, title }: { url: string | null; title: string }
   const ext = pdf ? "pdf" : (file?.type.split("/")[1] ?? "jpg");
   return (
     <>
-      <Button type="button" size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); setOpen(true); }}><Eye /> Ver arquivo</Button>
+      {link ? (
+        <a href="#anexo" role="button" className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen(true); }}><Paperclip className="size-3" /> {link}</a>
+      ) : (
+        <Button type="button" size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); setOpen(true); }}><Eye /> Ver arquivo</Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[calc(100%-1rem)] grid-cols-[minmax(0,1fr)] rounded-2xl sm:max-w-3xl" onClick={(e) => e.stopPropagation()}>
           <DialogHeader><DialogTitle className="pr-6 text-left">{title}</DialogTitle></DialogHeader>
@@ -53,4 +59,17 @@ export function FileViewer({ url, title }: { url: string | null; title: string }
       </Dialog>
     </>
   );
+}
+
+/** Miniatura de uma foto guardada no app (recibos). Enquanto carrega, ou se não abrir, mostra `fallback`. */
+export function StoredImage({ url, alt, className, fallback = null }: { url: string; alt: string; className?: string; fallback?: ReactNode }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true, made: string | null = null;
+    localFileUrl(url)
+      .then((f) => { made = f.src; if (alive && f.type.startsWith("image/")) setSrc(f.src); else URL.revokeObjectURL(f.src); })
+      .catch(() => undefined);
+    return () => { alive = false; setSrc(null); if (made) URL.revokeObjectURL(made); };
+  }, [url]);
+  return src ? <img src={src} alt={alt} className={className} /> : <>{fallback}</>;
 }

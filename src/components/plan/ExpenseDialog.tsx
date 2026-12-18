@@ -9,9 +9,10 @@ import { BUDGET_CATEGORIES, PAYMENT_METHODS } from "@/lib/budget";
 import { convert, feesFor } from "@/lib/fx";
 import { destinationForDay } from "@/lib/itinerary";
 import { formatMoney } from "@/lib/trip-utils";
-import { uploadImage, type Trip } from "@/lib/trips-api";
+import { uploadTripFile, type Trip } from "@/lib/trips-api";
 import { enqueueExpense } from "@/lib/offline-queue";
 import { CurrencyF, EditDialog, Field, FxF, SelectF, TextF, withFx, type Form } from "./common";
+import { StoredImage } from "./FileViewer";
 
 const SPLIT = { equal: "Igual", amount: "Por valor", percent: "Por percentual" };
 
@@ -77,11 +78,11 @@ function ExpenseFields({ trip, f, set, fees }: { trip: Trip; f: Form; set: (k: s
               <input type="file" accept="image/*" capture="environment" aria-label="Foto do recibo" className="sr-only" onChange={async (e) => {
                 const file = e.target.files?.[0]; if (!file) return;
                 setUp(true);
-                try { set("receipt_url", await uploadImage(file, "receipts")); } catch { toast.error("Falha ao enviar."); } finally { setUp(false); }
+                try { set("receipt_url", await uploadTripFile(file, trip.id)); } catch { toast.error("Falha ao enviar."); } finally { setUp(false); }
               }} />
             </label>
           </Button>
-          {f.receipt_url && <img src={f.receipt_url} alt="Recibo" className="size-12 rounded-md object-cover" />}
+          {f.receipt_url && <StoredImage url={f.receipt_url} alt="Recibo" className="size-12 rounded-md object-cover" />}
         </div>
       </Field>
       {trip.trip_travelers.length > 1 && (

@@ -120,7 +120,7 @@ export function TransportTab({ trip }: { trip: Trip }) {
               <SelectF f={f} set={set} k="payment_status" label="Pagamento" options={PAYMENT_STATUS} />
               <PaymentFields f={f} set={set} />
               <TextF f={f} set={set} k="booking_url" label="Link da reserva" type="url" />
-              <AttachmentF f={f} set={set} label="Bilhete / cartão de embarque" />
+              <AttachmentF f={f} set={set} tripId={trip.id} label="Bilhete / cartão de embarque" />
             </>
           )}
         </EditDialog>

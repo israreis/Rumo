@@ -33,7 +33,8 @@ function csvCell(v: CsvValue): string {
   if (v == null) return "";
   if (typeof v === "number") return Number.isFinite(v) ? v.toFixed(2).replace(".", ",") : "";
   if (typeof v === "boolean") return v ? "sim" : "não";
-  const s = String(v);
+  // Texto que começa como fórmula (=, +, -, @) ganha um apóstrofo, senão o Excel a executaria.
+  const s = /^[=+\-@\t\r]/.test(String(v)) ? `'${String(v)}` : String(v);
   return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -45,7 +46,10 @@ export function toCsv(headers: string[], rows: CsvValue[][]): string {
 /* ---------- iCalendar (.ics) ---------- */
 
 function icsEscape(s: string) {
-  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n")
+    // Outros caracteres de controle podem ser lidos como quebra de linha e criar campos novos.
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u0085\u2028\u2029]/g, " ");
 }
 
 /** Folds lines at 75 octets as RFC 5545 asks (approximated by characters). */

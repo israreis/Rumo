@@ -15,6 +15,9 @@ import { Money, Pill, useEditor } from "./common";
 import { ExpenseDialog, newExpense } from "./ExpenseDialog";
 import { sum, useBudget, type Expense } from "./useBudget";
 import { usePendingExpenses } from "@/components/OfflineSync";
+import { StoredImage } from "./FileViewer";
+
+const RECEIPT_ICON = <span className="grid size-10 place-items-center rounded-md bg-secondary text-primary"><Receipt className="size-4" /></span>;
 
 export function ExpensesTab({ trip }: { trip: Trip }) {
   const { lines, expenses } = useBudget(trip);
@@ -123,7 +126,7 @@ export function ExpensesTab({ trip }: { trip: Trip }) {
               <div className="space-y-2">
                 {expenses.filter((e) => e.date === d).map((e) => (
                   <button key={e.id} onClick={() => ed.open(e)} className="flex w-full items-center gap-3 rounded-xl border bg-card p-3 text-left shadow-card hover:border-primary/50">
-                    {e.receipt_url ? <img src={e.receipt_url} alt="" className="size-10 rounded-md object-cover" /> : <span className="grid size-10 place-items-center rounded-md bg-secondary text-primary"><Receipt className="size-4" /></span>}
+                    {e.receipt_url ? <StoredImage url={e.receipt_url} alt="" className="size-10 rounded-md object-cover" fallback={RECEIPT_ICON} /> : RECEIPT_ICON}
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{e.description || BUDGET_CATEGORIES[e.category]}</p>
                       <p className="text-xs text-muted-foreground">{BUDGET_CATEGORIES[e.category]} · {PAYMENT_METHODS[e.payment_method]}{e.paid_by && name[e.paid_by] && ` · ${name[e.paid_by]}`}</p>

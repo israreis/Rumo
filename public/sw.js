@@ -8,7 +8,7 @@
  * - Map tiles: cache first, capped.
  * Writes are never cached; offline expenses are queued by the app (src/lib/offline-queue.ts).
  */
-const VERSION = "rumo-v5";
+const VERSION = "rumo-v6";
 const PAGES = `${VERSION}-pages`;
 const STATIC = `${VERSION}-static`;
 const DATA = `${VERSION}-data`;
@@ -136,6 +136,9 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request, DATA, 6000));
     return;
   }
+
+  // Anexos de viagem usam links curtos, um novo a cada download: o app já guarda o arquivo em DOCS.
+  if (/\/storage\/v1\/object\/sign\/media\/[^/]+\/trips\//.test(url.pathname)) return;
 
   if (url.pathname.includes("/storage/v1/object/sign/") || url.pathname.includes("/storage/v1/object/public/")) {
     event.respondWith(

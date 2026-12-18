@@ -1,7 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
-import { restoreQueryCache } from "./lib/query-persist";
 
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
@@ -14,8 +13,8 @@ export const getRouter = () => {
       },
     },
   });
-  // No aparelho: começa com o cache salvo da última vez (telas aparecem na hora).
-  if (typeof window !== "undefined") restoreQueryCache(queryClient);
+  // O cache salvo no aparelho é recuperado ao entrar na área logada (enterAccount), já
+  // sabendo de qual conta ele é.
 
   const router = createRouter({
     routeTree,

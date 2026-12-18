@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CloudOff, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { deviceOwner } from "@/lib/device-owner";
 import { feesFor } from "@/lib/fx";
 import { isNetworkError, pendingExpenses, removePending, subscribePending, type PendingExpense } from "@/lib/offline-queue";
 import { saveRow } from "@/lib/plan-api";
@@ -65,6 +66,7 @@ export function useOfflineSync() {
     setSyncing(true);
     let sent = 0;
     for (const p of queue) {
+      if (p.userId !== deviceOwner()) break; // a conta mudou no meio do envio
       try {
         await sendOne(p);
         removePending(p.id);

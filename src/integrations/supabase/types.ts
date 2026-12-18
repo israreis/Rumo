@@ -961,6 +961,7 @@ export type Database = {
     Functions: {
       accept_pending_invites: { Args: never; Returns: number }
       delete_my_account: { Args: never; Returns: undefined }
+      recently_verified_by_code: { Args: never; Returns: boolean }
       accept_trip_invite: { Args: { _token: string }; Returns: string }
       get_public_trip: { Args: { _token: string }; Returns: Json }
       get_trip_members: {

@@ -111,7 +111,7 @@ export function LodgingTab({ trip }: { trip: Trip }) {
                 <AreaF f={f} set={set} k="cancellation_policy" label="Política de cancelamento" className="sm:col-span-2" />
                 <TextF f={f} set={set} k="booking_code" label="Código de reserva" />
                 <TextF f={f} set={set} k="contact" label="Telefone / contato" />
-                <AttachmentF f={f} set={set} label="Comprovante" />
+                <AttachmentF f={f} set={set} tripId={trip.id} label="Comprovante" />
                 <p className="text-sm text-muted-foreground sm:col-span-2">Total com taxas: <strong className="text-foreground">{formatMoney(lodgingTotal(f as any), f.currency)}</strong></p>
               </>
             );

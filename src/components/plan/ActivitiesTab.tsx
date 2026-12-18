@@ -40,7 +40,7 @@ export function ActivityDialog({ trip, row, onClose }: { trip: Trip; row: Form; 
           <PaymentFields f={f} set={set} />
           <Field label="Comprado"><div className="flex h-9 items-center gap-2"><Switch aria-label="Comprado" checked={!!f.purchased} onCheckedChange={(v) => set("purchased", v)} /> {f.purchased ? "Sim" : "Não"}</div></Field>
           <TextF f={f} set={set} k="purchase_url" label="Link de compra" type="url" />
-          <AttachmentF f={f} set={set} label="Ingresso / QR code" />
+          <AttachmentF f={f} set={set} tripId={trip.id} label="Ingresso / QR code" />
         </>
       )}
     </EditDialog>

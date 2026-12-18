@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { isProjectFileUrl, sniffFileType } from "./safe-file";
+import { supabase } from "@/integrations/supabase/client";
+import { isAppFile, refPath, sniffFileType } from "./safe-file";
 
 /**
  * Arquivos da viagem (documentos, passagens, reservas) guardados no aparelho, para abrir
@@ -8,7 +9,22 @@ import { isProjectFileUrl, sniffFileType } from "./safe-file";
  * O service worker (public/sw.js) responde a esses endereços a partir deste cache.
  */
 export const DOCS_CACHE = "rumo-docs";
-const isFileUrl = (u: string) => isProjectFileUrl(u, import.meta.env["VITE_SUPABASE_URL"] as string | undefined);
+/** Chave do arquivo no cache: o link assinado muda a cada vez, o caminho não. */
+const cacheKey = (u: string) => { const p = refPath(u); return p ? `/__anexo/${p}` : u; };
+
+/** Baixa o arquivo. Para anexos novos, pede antes um link curto (só sai se a pessoa tem acesso à viagem). */
+async function download(u: string): Promise<Response> {
+  const path = refPath(u);
+  let url = u;
+  if (path) {
+    const { data, error } = await supabase.storage.from("media").createSignedUrl(path, 300);
+    if (error) throw error;
+    url = data.signedUrl;
+  }
+  const r = await fetch(url, { mode: "cors", credentials: "omit" });
+  if (!r.ok) throw new Error("download");
+  return r;
+}
 
 /** O anexo não é um PDF ou foto guardado no Storage do app, então não é aberto. */
 export class UnsafeFileError extends Error {}
@@ -25,16 +41,16 @@ async function askPersistence() {
 export async function saveFilesOffline(urls: (string | null | undefined)[]): Promise<Set<string>> {
   const saved = new Set<string>();
   if (typeof caches === "undefined") return saved;
-  const list = [...new Set(urls.filter((u): u is string => !!u && isFileUrl(u)))];
+  const list = [...new Set(urls.filter((u): u is string => !!u && isAppFile(u)))];
   if (!list.length) return saved;
   askPersistence();
   const cache = await caches.open(DOCS_CACHE);
   await Promise.all(list.map(async (u) => {
     try {
-      if (await cache.match(u)) { saved.add(u); return; }
+      if (await cache.match(cacheKey(u))) { saved.add(u); return; }
       if (!navigator.onLine) return;
-      const r = await fetch(u, { mode: "cors", credentials: "omit" });
-      if (r.ok) { await cache.put(u, r); saved.add(u); }
+      await cache.put(cacheKey(u), await download(u));
+      saved.add(u);
     } catch { /* tenta de novo na próxima abertura */ }
   }));
   return saved;
@@ -60,15 +76,14 @@ export function useOfflineFiles(urls: (string | null | undefined)[]) {
  * O blob roda na origem do app, então recusa endereços de fora e fixa o tipo pelos bytes.
  */
 export async function localFileUrl(url: string): Promise<{ src: string; type: string }> {
-  if (!isFileUrl(url)) throw new UnsafeFileError("origin");
+  if (!isAppFile(url)) throw new UnsafeFileError("origin");
   let res: Response | undefined;
-  if (typeof caches !== "undefined") res = (await (await caches.open(DOCS_CACHE)).match(url)) ?? (await caches.match(url));
+  if (typeof caches !== "undefined") res = (await (await caches.open(DOCS_CACHE)).match(cacheKey(url))) ?? (await caches.match(cacheKey(url)));
   if (!res) {
-    res = await fetch(url, { mode: "cors", credentials: "omit" });
-    if (!res.ok) throw new Error("download");
+    res = await download(url);
     if (typeof caches !== "undefined") {
       const copy = res.clone();
-      caches.open(DOCS_CACHE).then((c) => c.put(url, copy)).catch(() => undefined);
+      caches.open(DOCS_CACHE).then((c) => c.put(cacheKey(url), copy)).catch(() => undefined);
     }
   }
   const bytes = await res.arrayBuffer();
