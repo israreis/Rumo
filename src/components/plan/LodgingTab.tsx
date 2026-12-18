@@ -8,6 +8,7 @@ import { nightsWithoutLodging } from "@/lib/itinerary";
 import { formatDate, formatMoney, toDate } from "@/lib/trip-utils";
 import type { Trip } from "@/lib/trips-api";
 import { AreaF, AttachmentF, AttachmentLink, CurrencyF, EditDialog, MoneyF, FxF, Money, PAY_STATUS, PaymentFields, Pill, SelectF, TextF, useEditor, withFx, type Form } from "./common";
+import { TabPaidSummary } from "./PaidProgress";
 
 export function nightsOf(l: { check_in_date: string | null; check_out_date: string | null }) {
   const a = toDate(l.check_in_date), b = toDate(l.check_out_date);
@@ -31,6 +32,7 @@ export function LodgingTab({ trip }: { trip: Trip }) {
         <h2 className="text-xl sm:text-2xl font-semibold">Hospedagem</h2>
         <Button onClick={openNew}><Plus /> Adicionar</Button>
       </div>
+      <TabPaidSummary trip={trip} table="lodgings" label="Hospedagem" />
       {gaps.length > 0 && data.length > 0 && (
         <div className="mb-4 flex gap-2 rounded-xl border border-warning/50 bg-warning/10 p-3 text-sm">
           <AlertTriangle className="size-4 shrink-0 text-warning" />

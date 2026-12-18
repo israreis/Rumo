@@ -8,6 +8,7 @@ import type { Trip } from "@/lib/trips-api";
 import { Switch } from "@/components/ui/switch";
 import { AttachmentF, AttachmentLink, CurrencyF, EditDialog, MoneyF, Field, FxF, Money, PaymentFields, Pill, SelectF, TextF, useEditor, withFx, type Form } from "./common";
 import { ACTIVITY_ICON } from "./icons";
+import { TabPaidSummary } from "./PaidProgress";
 
 export const activityTotal = (a: Pick<Activity, "unit_price" | "quantity">) => (a.unit_price ?? 0) * (a.quantity ?? 1);
 
@@ -82,6 +83,7 @@ export function ActivitiesTab({ trip }: { trip: Trip }) {
         <h2 className="text-xl sm:text-2xl font-semibold">Atividades e ingressos</h2>
         <Button onClick={() => openNew()}><Plus /> Adicionar</Button>
       </div>
+      <TabPaidSummary trip={trip} table="activities" label="Atividades e ingressos" />
       {!data.length ? (
         <EmptyState icon={Ticket} title="Nenhuma atividade" text="Adicione atrações, passeios, museus, shows e restaurantes. Sem data, eles vão para a lista de desejos." action={<Button onClick={() => openNew()}><Plus /> Adicionar atividade</Button>} />
       ) : (

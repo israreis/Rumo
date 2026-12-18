@@ -8,6 +8,7 @@ import type { Trip } from "@/lib/trips-api";
 import { DateTimeInput } from "@/components/ui/date-input";
 import { AttachmentF, AttachmentLink, CurrencyF, EditDialog, MoneyF, Field, FxF, Money, PaymentFields, Pill, SelectF, TextF, useEditor, withFx, type Form } from "./common";
 import { TRANSPORT_ICON } from "./icons";
+import { TabPaidSummary } from "./PaidProgress";
 
 const PAY_TONE = { pending: "warning", deposit: "primary", paid: "success" } as const;
 
@@ -29,6 +30,7 @@ export function TransportTab({ trip }: { trip: Trip }) {
         <h2 className="text-xl sm:text-2xl font-semibold">Transporte</h2>
         <Button onClick={() => openRow()}><Plus /> Adicionar trecho</Button>
       </div>
+      <TabPaidSummary trip={trip} table="transports" label="Passagens e transporte" />
       {!data.length ? (
         <EmptyState icon={Plane} title="Nenhum trecho cadastrado" text="Adicione voos, trens, ônibus ou carro alugado. A duração é calculada considerando os fusos horários."
           action={<Button onClick={() => openRow()}><Plus /> Adicionar trecho</Button>} />

@@ -12,6 +12,7 @@ import type { Trip } from "@/lib/trips-api";
 import { cn } from "@/lib/utils";
 import { CurrencyF, EditDialog, Field, MoneyF, FxF, Money, PaymentFields, Pill, SelectF, TextF, useEditor, withFx } from "./common";
 import { sum, useBudget, type Line } from "./useBudget";
+import { PaidProgress } from "./PaidProgress";
 
 const KIND = { fixed: "Valor fixo", daily: "Estimativa diária" };
 
@@ -26,7 +27,7 @@ export function BudgetTab({ trip }: { trip: Trip }) {
   const paid = sum(lines.filter((l) => l.paid).map(val));
   const goal = trip.budget ?? 0;
   const over = Math.round(total * 100) - Math.round(goal * 100); // compara em centavos
-  const byCat = Object.keys(BUDGET_CATEGORIES).map((c) => ({ c, v: sum(lines.filter((l) => l.category === c).map(val)), ls: lines.filter((l) => l.category === c) })).filter((x) => x.ls.length);
+  const byCat = Object.keys(BUDGET_CATEGORIES).map((c) => ({ c, ls: lines.filter((l) => l.category === c) })).filter((x) => x.ls.length);
 
   // Due calendar: installments by month, otherwise due date for items still to pay
   const due: { month: string; label: string; amount: number; date?: string }[] = [];
@@ -72,13 +73,9 @@ export function BudgetTab({ trip }: { trip: Trip }) {
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-4">
-            {byCat.map(({ c, v, ls }) => (
+            {byCat.map(({ c, ls }) => (
               <section key={c} className="rounded-2xl border bg-card p-4 shadow-card">
-                <div className="mb-2 flex items-baseline justify-between">
-                  <h3 className="font-semibold">{BUDGET_CATEGORIES[c]}</h3>
-                  <span className="font-display text-lg font-semibold">{formatMoney(v, cur)}</span>
-                </div>
-                <Progress value={total ? (v / total) * 100 : 0} className="mb-3 h-1.5" />
+                <PaidProgress bare label={BUDGET_CATEGORIES[c] ?? c} lines={ls} currency={cur} className="mb-3" />
                 <ul className="divide-y">
                   {ls.map((l) => (
                     <li key={l.key}>
