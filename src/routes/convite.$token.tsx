@@ -16,6 +16,7 @@ export const Route = createFileRoute("/convite/$token")({
 const ERRORS: Record<string, string> = {
   invite_email_mismatch: "Este convite foi enviado para outro e-mail. Entre com o e-mail que recebeu o convite.",
   invite_not_found: "Convite não encontrado. Ele pode ter sido cancelado pelo dono da viagem.",
+  invite_already_used: "Este convite já foi usado. Peça um novo convite ao dono da viagem.",
 };
 
 function AcceptInvite() {

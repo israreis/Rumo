@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { mapLabel } from "@/lib/map-label";
 
 export type MapPoint = { lat: number; lng: number; label: string; kind: "lodging" | "activity" | "event" };
 const COLORS = { lodging: "#1f6f78", activity: "#d9773b", event: "#5b6b7a" };
@@ -25,7 +26,7 @@ export default function DayMap({ points }: { points: MapPoint[] }) {
     layer.current.clearLayers();
     points.forEach((p, i) => {
       L.circleMarker([p.lat, p.lng], { radius: 9, color: "#fff", weight: 2, fillColor: COLORS[p.kind], fillOpacity: 1 })
-        .bindTooltip(`${i + 1}. ${p.label}`).addTo(layer.current!);
+        .bindTooltip(mapLabel(i, p.label)).addTo(layer.current!);
     });
     if (points.length === 1) map.current.setView([points[0]!.lat, points[0]!.lng], 14);
     else if (points.length > 1) map.current.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), { padding: [30, 30] });

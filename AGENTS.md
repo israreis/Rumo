@@ -8,7 +8,8 @@ App pessoal de planejamento de viagens (PWA). TanStack Start + React 19 + Tailwi
 
 ## Regras de domínio
 - Acesso à viagem é decidido por `trip_members` (owner/editor/viewer) via helpers security-definer `can_view_trip`/`can_edit_trip`/`is_trip_owner`; tabelas filhas checam esses helpers, nunca `owner_id` direto — compartilhar é só uma mudança de dados.
-- Convites: `trip_invites` (só o dono vê/gerencia). `accept_trip_invite(token)` exige que o e-mail logado seja o convidado; `accept_pending_invites()` roda ao abrir o app. Membros de outros usuários são lidos por `get_trip_members`.
+- Convites: `trip_invites` (só o dono vê/gerencia). `accept_trip_invite(token)` exige que o e-mail logado seja o convidado e vale uma vez só (reabrir o link não muda o papel); remover um membro apaga os convites dele naquela viagem (gatilho `trip_members_drop_invites`); `accept_pending_invites()` roda ao abrir o app. Membros de outros usuários são lidos por `get_trip_members`.
+- `trips.owner_id` não muda pelo app e `public_token` só o dono altera (gatilho `trips_guard_ownership`); editores alteram o resto.
 - Link público: `trips.public_token`; `get_public_trip(token)` (liberado para `anon`) devolve só roteiro, sem valores, códigos, documentos ou notas.
 - O papel do usuário na viagem chega à UI por `TripAccessProvider` (`src/components/plan/access.tsx`); `EditDialog` vira somente leitura para `viewer`.
 - Dados de viagem são lidos/gravados no browser (`src/lib/trips-api.ts`, `src/lib/plan-api.ts`); páginas logadas ficam em `src/routes/_authenticated/` (ssr: false).
@@ -40,6 +41,6 @@ App pessoal de planejamento de viagens (PWA). TanStack Start + React 19 + Tailwi
 - Fundo das telas do app: `PageBackdrop` (hachuras de papel-moeda bem suaves + rosa dos ventos apagada no canto), no layout logado, no link público e no convite; nunca dentro dos cartões.
 - Mostrador (`src/components/Dial.tsx`) para progresso circular; botão secundário é a variante `oliva`.
 
-- Arquivos offline (`src/lib/offline-files.ts`): ao abrir uma viagem, `OfflineFilesKeeper` baixa os anexos de documentos, transportes, hospedagens e atividades para o cache `rumo-docs` (sem versão nem limite; o `sw.js` responde dele primeiro; apagado ao sair da conta) e pede `navigator.storage.persist()`. `FileViewer` abre o arquivo como blob local, funcionando sem internet. A aba Documentos mostra "Salvo no aparelho" por anexo e o passaporte do perfil para o viajante que é você.
+- Arquivos offline (`src/lib/offline-files.ts`): ao abrir uma viagem, `OfflineFilesKeeper` baixa os anexos de documentos, transportes, hospedagens e atividades para o cache `rumo-docs` (sem versão nem limite; o `sw.js` responde dele primeiro; apagado ao sair da conta) e pede `navigator.storage.persist()`. `FileViewer` abre o arquivo como blob local, funcionando sem internet; como o blob roda na origem do app, `src/lib/safe-file.ts` só aceita o Storage do projeto e PDF/foto reconhecidos pelos bytes (nunca SVG/HTML). A aba Documentos mostra "Salvo no aparelho" por anexo e o passaporte do perfil para o viajante que é você.
 - Cache do react-query salvo no aparelho (`src/lib/query-persist.ts`, chave `rumo:query-cache`): telas abrem com os últimos dados e atualizam em segundo plano; limpo ao sair da conta.
 - Produção em `https://rumotrip.com.br` (DNS na Hostinger, A `@` → Vercel e CNAME `www`); `www` e `rumo-ashy.vercel.app` redirecionam (308). Links absolutos no código (ex.: `/privacidade`) usam esse domínio; o resto usa `window.location.origin`. Passos completos no README, seção "Domínio próprio".

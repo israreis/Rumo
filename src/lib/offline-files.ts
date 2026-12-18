@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isProjectFileUrl, sniffFileType } from "./safe-file";
 
 /**
  * Arquivos da viagem (documentos, passagens, reservas) guardados no aparelho, para abrir
@@ -7,7 +8,10 @@ import { useEffect, useState } from "react";
  * O service worker (public/sw.js) responde a esses endereços a partir deste cache.
  */
 export const DOCS_CACHE = "rumo-docs";
-const isFileUrl = (u: string) => /\/storage\/v1\/object\/(sign|public)\//.test(u);
+const isFileUrl = (u: string) => isProjectFileUrl(u, import.meta.env["VITE_SUPABASE_URL"] as string | undefined);
+
+/** O anexo não é um PDF ou foto guardado no Storage do app, então não é aberto. */
+export class UnsafeFileError extends Error {}
 
 let persistAsked = false;
 /** Pede ao navegador para não apagar os dados do app quando faltar espaço. */
@@ -51,18 +55,24 @@ export function useOfflineFiles(urls: (string | null | undefined)[]) {
   return saved;
 }
 
-/** Endereço local (blob) do arquivo: vem do aparelho se estiver salvo, senão da internet. */
+/**
+ * Endereço local (blob) do arquivo: vem do aparelho se estiver salvo, senão da internet.
+ * O blob roda na origem do app, então recusa endereços de fora e fixa o tipo pelos bytes.
+ */
 export async function localFileUrl(url: string): Promise<{ src: string; type: string }> {
+  if (!isFileUrl(url)) throw new UnsafeFileError("origin");
   let res: Response | undefined;
   if (typeof caches !== "undefined") res = (await (await caches.open(DOCS_CACHE)).match(url)) ?? (await caches.match(url));
   if (!res) {
     res = await fetch(url, { mode: "cors", credentials: "omit" });
     if (!res.ok) throw new Error("download");
-    if (typeof caches !== "undefined" && isFileUrl(url)) {
+    if (typeof caches !== "undefined") {
       const copy = res.clone();
       caches.open(DOCS_CACHE).then((c) => c.put(url, copy)).catch(() => undefined);
     }
   }
-  const blob = await res.blob();
-  return { src: URL.createObjectURL(blob), type: blob.type };
+  const bytes = await res.arrayBuffer();
+  const type = sniffFileType(new Uint8Array(bytes));
+  if (!type) throw new UnsafeFileError("type");
+  return { src: URL.createObjectURL(new Blob([bytes], { type })), type };
 }
