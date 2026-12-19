@@ -119,7 +119,7 @@ export function buildRemindersIcs(opts: {
   const now = utcStamp(new Date().toISOString());
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rumo//Lembretes//PT-BR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", `X-WR-CALNAME:${icsEscape(`Lembretes · ${opts.tripName}`)}`];
   for (const r of opts.reminders) {
-    lines.push("BEGIN:VEVENT", `UID:lembrete-${r.id}-${opts.tripId}@rumo`, `DTSTAMP:${now}`, `SUMMARY:${icsEscape(r.title)}`);
+    lines.push("BEGIN:VEVENT", `UID:lembrete-${icsEscape(r.id)}-${opts.tripId}@rumo`, `DTSTAMP:${now}`, `SUMMARY:${icsEscape(r.title)}`);
     if (r.time) {
       const start = zonedToUtc(`${r.date}T${r.time}`, opts.tz);
       lines.push(`DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(new Date(new Date(start).getTime() + 15 * 60_000).toISOString())}`);

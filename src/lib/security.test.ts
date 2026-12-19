@@ -152,3 +152,18 @@ describe("dados por conta no aparelho", () => {
     expect(localStorage.getItem("rumo:device-owner")).toBeNull();
   });
 });
+
+describe("sair sem internet", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+  it("apaga na hora até a sessão vencida", async () => {
+    vi.resetModules();
+    vi.stubEnv("VITE_SUPABASE_URL", PROJECT);
+    vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "k");
+    vi.stubGlobal("fetch", async () => { throw new TypeError("Failed to fetch"); });
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    localStorage.setItem("sb-projeto-auth-token", JSON.stringify({ access_token: "a.b.c", refresh_token: "r", token_type: "bearer", expires_in: 1, expires_at: 1, user: { id: "u" } }));
+    const { signOutHere } = await import("./account");
+    await signOutHere();
+    expect(localStorage.getItem("sb-projeto-auth-token")).toBeNull();
+  });
+});

@@ -79,3 +79,16 @@ describe("stamps", () => {
     expect([...c.earned].reverse().map((x) => x.tone)).toEqual(["couro", "marinho", "oliva", "couro"]);
   });
 });
+
+describe("nome da cidade", () => {
+  const top = (city: string) => tripStamps({ ...trip, trip_destinations: [{ city, country: "X", arrival_date: null }] }, "2026-11-16")[0]!.top;
+  it("tira só o complemento entre parênteses do fim", () => {
+    expect(top("Ilha de Skye (Portree) ")).toBe("Ilha de Skye");
+    expect(top("A (b) c")).toBe("A (b) c");
+  });
+  it("não trava com texto hostil", () => {
+    const t = performance.now();
+    top("(".repeat(300_000));
+    expect(performance.now() - t).toBeLessThan(1000);
+  });
+});

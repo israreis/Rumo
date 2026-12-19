@@ -1,4 +1,5 @@
 import { foreignCountries, isEntryChecked } from "./entry-requirements";
+import { zonedDate, zonedTime } from "./tz";
 
 /** Um lembrete: em que dia (e hora local, se houver) avisar, e o quê. */
 export type Reminder = {
@@ -26,9 +27,7 @@ const addDays = (d: string, n: number) => {
 };
 /** Data e hora locais (no fuso informado) de um instante ISO. */
 function localParts(iso: string, tz: string) {
-  const f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-  const p = Object.fromEntries(f.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
-  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+  return { date: zonedDate(iso, tz), time: zonedTime(iso, tz) };
 }
 
 /**

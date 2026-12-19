@@ -25,4 +25,9 @@ describe("countdown and dates", () => {
   it("formats dates as dd/mm/aaaa", () => {
     expect(formatDate("2026-03-05")).toBe("05/03/2026");
   });
+  it("trata data inválida como vazia", () => {
+    expect(formatDate("infinity")).toBe("—");
+    expect(daysUntil("infinity", today)).toBeNull();
+    expect(computeStatus("infinity", "infinity", null, today)).toBe("planning");
+  });
 });

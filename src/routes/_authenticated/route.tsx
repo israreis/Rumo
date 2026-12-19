@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { signOutHere } from "@/lib/account";
 import { profileQuery } from "@/lib/profile";
 import { enterAccount, leaveAccount } from "@/lib/session-data";
 import { acceptPendingInvites } from "@/lib/sharing-api";
@@ -69,7 +70,7 @@ function AppLayout() {
     await leaveAccount(qc);
     invitesCheckedFor = null;
     entered = false;
-    await supabase.auth.signOut();
+    await signOutHere();
     navigate({ to: "/auth", replace: true });
   }
 

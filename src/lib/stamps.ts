@@ -46,7 +46,11 @@ export function stampDate(d: string | null) {
   return `${day} ${MONTHS[Number(m) - 1] ?? ""} ${y}`;
 }
 
-const clean = (city: string) => city.trim().replace(/\s*\(.*\)\s*$/, "");
+/** "Porto (Portugal)" → "Porto". Sem regex: com texto hostil ela travava a tela. */
+const clean = (city: string) => {
+  const c = city.trim(), i = c.indexOf("(");
+  return i >= 0 && c.endsWith(")") ? c.slice(0, i).trimEnd() : c;
+};
 
 /** One stamp per country per trip (Londres, York e Edimburgo → um carimbo "Reino Unido"). */
 export function tripStamps(trip: TripLike, today: string): StampItem[] {

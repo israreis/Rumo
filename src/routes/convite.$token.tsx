@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PassportMark, Splash } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
+import { signOutHere } from "@/lib/account";
 import { acceptInvite } from "@/lib/sharing-api";
 
 export const Route = createFileRoute("/convite/$token")({
@@ -65,7 +66,7 @@ function AcceptInvite() {
           <Button
             variant="outline"
             onClick={async () => {
-              await supabase.auth.signOut();
+              await signOutHere();
               navigate({ to: "/auth", search: { redirect: `/convite/${token}` } });
             }}
           >

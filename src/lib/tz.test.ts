@@ -14,3 +14,7 @@ describe("timezones", () => {
     expect(durationLabel(dep, arr)).toBe("10h 35min");
   });
 });
+
+it("fuso desconhecido vira UTC em vez de quebrar", () => {
+  expect(utcToZoned("2026-07-01T12:05:00Z", "x")).toBe("2026-07-01T12:05");
+});

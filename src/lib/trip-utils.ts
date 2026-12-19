@@ -1,4 +1,4 @@
-import { differenceInCalendarDays, format, parseISO } from "date-fns";
+import { differenceInCalendarDays, format, isValid, parseISO } from "date-fns";
 
 export type TripStatus = "planning" | "confirmed" | "ongoing" | "completed";
 
@@ -15,10 +15,11 @@ export const CURRENCIES = [
   "DKK", "NOK", "SEK", "CZK", "HUF", "PLN", "TRY", "ZAR", "THB", "SGD", "HKD", "KRW", "INR",
 ] as const;
 
-/** Parse a yyyy-mm-dd string as a local calendar date. */
+/** Parse a yyyy-mm-dd string as a local calendar date; null when it is not a real date. */
 export function toDate(d: string | null | undefined): Date | null {
   if (!d) return null;
-  return parseISO(d);
+  const date = parseISO(d);
+  return isValid(date) ? date : null;
 }
 
 export function formatDate(d: string | null | undefined): string {

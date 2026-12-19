@@ -8,10 +8,16 @@ export function allTimezones(): string[] {
   }
 }
 
-function parts(date: Date, tz: string) {
-  const f = new Intl.DateTimeFormat("en-CA", {
+function formatter(tz: string) {
+  return new Intl.DateTimeFormat("en-CA", {
     timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   });
+}
+
+function parts(date: Date, tz: string) {
+  let f;
+  // O fuso é texto livre no banco: um nome desconhecido vira UTC em vez de derrubar a página.
+  try { f = formatter(tz); } catch { f = formatter("UTC"); }
   const o: any = {};
   for (const p of f.formatToParts(date)) o[p.type] = p.value;
   return o;

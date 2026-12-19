@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildIcs, slug, toCsv } from "./exports";
+import { buildIcs, buildRemindersIcs, slug, toCsv } from "./exports";
 
 describe("toCsv", () => {
   it("uses ; and comma decimals, quotes when needed and starts with a BOM", () => {
@@ -51,5 +51,15 @@ describe("buildIcs", () => {
     expect(ics).toContain("DTSTART;VALUE=DATE:20260710");
     expect(ics).toContain("DTEND;VALUE=DATE:20260711");
     expect(ics.match(/BEGIN:VEVENT/g)?.length).toBe(3);
+  });
+});
+
+describe("buildRemindersIcs", () => {
+  it("não deixa o nome do país criar linhas no calendário", () => {
+    const ics = buildRemindersIcs({
+      tripName: "T", tripId: "t1", tz: "UTC",
+      reminders: [{ id: "entry-Peru\r\nEND:VEVENT\r\nBEGIN:VEVENT", date: "2026-07-10", time: "09:00", title: "x" }],
+    });
+    expect(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT")).toHaveLength(1);
   });
 });

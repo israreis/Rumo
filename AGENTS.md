@@ -5,6 +5,7 @@ App pessoal de planejamento de viagens (PWA). TanStack Start + React 19 + Tailwi
 ## Banco de dados
 - O schema vive em `supabase/migrations/` (ordem pelo prefixo de data). Toda mudança de schema é uma **nova** migração; nunca edite uma já aplicada. `supabase/setup.sql` é a concatenação de todas, para colar no SQL Editor — regenere com `npm run db:setup-sql`.
 - Depois de mudar o schema, atualize `src/integrations/supabase/types.ts` (`npx supabase gen types typescript --project-id <id>` ou à mão).
+- Toda coluna `date`/`timestamptz` tem um CHECK de 1900 a 2199 (migração `20261219000014_date_limits`), porque `infinity` derruba as telas; coluna nova de data precisa do mesmo limite. Viagem: no máximo 3660 dias.
 
 ## Regras de domínio
 - Acesso à viagem é decidido por `trip_members` (owner/editor/viewer) via helpers security-definer `can_view_trip`/`can_edit_trip`/`is_trip_owner`; tabelas filhas checam esses helpers, nunca `owner_id` direto — compartilhar é só uma mudança de dados.
