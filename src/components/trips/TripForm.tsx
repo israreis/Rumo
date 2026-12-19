@@ -176,7 +176,7 @@ export function TripForm({ initial, onSubmit, submitLabel }: { initial: TripInpu
         <Button type="button" variant="outline" onClick={() => set("travelers", [...v.travelers, { name: "", email: "" }])}><Plus /> Adicionar viajante</Button>
       </Section>
 
-      <div className="sticky bottom-0 -mx-4 border-t bg-background/90 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="sticky bottom-0 -mx-4 flex justify-end border-t bg-background/90 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={saving || uploading}>{saving ? "Salvando…" : submitLabel}</Button>
       </div>
     </form>
