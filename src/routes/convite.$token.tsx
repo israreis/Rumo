@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { PassportMark, Splash } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { signOutHere } from "@/lib/account";
-import { acceptInvite } from "@/lib/sharing-api";
+import { InviteCard } from "@/components/trips/InviteCard";
+import { acceptInvite, pendingInvitesQuery, type PendingInvite } from "@/lib/sharing-api";
 
 export const Route = createFileRoute("/convite/$token")({
   ssr: false,
@@ -25,6 +26,7 @@ function AcceptInvite() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [error, setError] = useState<string | null>(null);
+  const [invite, setInvite] = useState<PendingInvite | null>(null);
   const [email, setEmail] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,6 +39,10 @@ function AcceptInvite() {
       }
       setEmail(data.user.email ?? null);
       try {
+        const pending = (await qc.fetchQuery(pendingInvitesQuery)).find((i) => i.token === token);
+        if (cancelled) return;
+        if (pending) { setInvite(pending); return; }
+        // Não está pendente: ou já foi aceito (leva à viagem), ou o banco diz o que houve.
         const tripId = await acceptInvite(token);
         if (cancelled) return;
         await qc.invalidateQueries({ queryKey: ["trips"] });
@@ -52,6 +58,19 @@ function AcceptInvite() {
     };
   }, [token, navigate, qc]);
 
+  if (invite)
+    return (
+      <div className="grid min-h-dvh place-items-center px-4">
+        <PageBackdrop />
+        <div className="w-full max-w-xl text-center">
+          <PassportMark className="mx-auto size-20" />
+          <h1 className="mb-6 mt-6 text-3xl">Convite de viagem</h1>
+          <InviteCard invite={invite}
+            onAccepted={(tripId) => navigate({ to: "/trips/$tripId", params: { tripId }, replace: true })}
+            onDeclined={() => navigate({ to: "/trips", replace: true })} />
+        </div>
+      </div>
+    );
   if (!error) return <Splash label="Abrindo o convite…" />;
 
   return (

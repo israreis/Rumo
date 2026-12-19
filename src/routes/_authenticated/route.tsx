@@ -15,10 +15,8 @@ import {
 import { signOutHere } from "@/lib/account";
 import { profileQuery } from "@/lib/profile";
 import { enterAccount, leaveAccount } from "@/lib/session-data";
-import { acceptPendingInvites } from "@/lib/sharing-api";
 import { cn } from "@/lib/utils";
 
-let invitesCheckedFor: string | null = null;
 /**
  * Já passou pelo login nesta abertura do app: daí em diante o carregamento diz "Carregando…".
  * Marcado quando o layout monta (não no beforeLoad): o servidor renderiza o "Entrando…" e o
@@ -35,11 +33,6 @@ export const Route = createFileRoute("/_authenticated")({
     if (!user) throw redirect({ to: "/auth", search: { redirect: location.href } });
     // Antes de qualquer consulta: nada do que outra conta deixou no aparelho pode aparecer.
     await enterAccount(context.queryClient, user.id);
-    // Invites sent to this e-mail become trips in the list, once per app start.
-    if (invitesCheckedFor !== user.id) {
-      invitesCheckedFor = user.id;
-      acceptPendingInvites().catch(() => undefined);
-    }
     return { user };
   },
   pendingComponent: () => (entered ? <Splash /> : <Splash full label="Entrando…" />),
@@ -68,7 +61,6 @@ function AppLayout() {
   async function signOut() {
     await qc.cancelQueries();
     await leaveAccount(qc);
-    invitesCheckedFor = null;
     entered = false;
     await signOutHere();
     navigate({ to: "/auth", replace: true });

@@ -1,8 +1,10 @@
+import { safeCover } from "@/lib/safe-file";
 import { cn } from "@/lib/utils";
 
 /** Capa da viagem. Sem foto: fundo da marca com uma rosa dos ventos discreta no canto, longe do título. */
 export function TripCover({ url, className }: { url: string | null; className?: string }) {
-  if (!url)
+  const src = safeCover(url);
+  if (!src)
     return (
       <div className={cn("relative h-full w-full overflow-hidden bg-hero", className)}>
         <svg viewBox="0 0 100 100" aria-hidden className="absolute -right-6 -top-6 size-40 text-on-photo/20">
@@ -12,5 +14,5 @@ export function TripCover({ url, className }: { url: string | null; className?: 
         </svg>
       </div>
     );
-  return <img src={url} alt="" loading="lazy" className={cn("h-full w-full object-cover", className)} />;
+  return <img src={src} alt="" loading="lazy" className={cn("h-full w-full object-cover", className)} />;
 }

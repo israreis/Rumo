@@ -2,7 +2,7 @@ import L from "leaflet";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mapLabel } from "./map-label";
 import { localFileUrl, UnsafeFileError } from "./offline-files";
-import { fileRef, isAppFile, isProjectFileUrl, refPath, safeAvatar, sniffFileType } from "./safe-file";
+import { fileRef, isAppFile, isProjectFileUrl, refPath, safeAvatar, safeCover, sniffFileType } from "./safe-file";
 import { QueryClient } from "@tanstack/react-query";
 import { persistQueryCache } from "./query-persist";
 import { enterAccount, leaveAccount } from "./session-data";
@@ -87,6 +87,11 @@ describe("referências de anexos", () => {
 
 describe("foto de perfil", () => {
   afterEach(() => { vi.unstubAllEnvs(); });
+  it("capa só carrega do Storage do projeto", () => {
+    vi.stubEnv("VITE_SUPABASE_URL", PROJECT);
+    expect(safeCover(FILE)).toBe(FILE);
+    for (const u of ["https://mal.example/c.jpg", "//mal.example/c.jpg", null]) expect(safeCover(u)).toBeNull();
+  });
   it("só carrega do Storage do projeto ou do Google", () => {
     vi.stubEnv("VITE_SUPABASE_URL", PROJECT);
     const ok = [`${PROJECT}/storage/v1/object/sign/media/u/avatars/a.png?token=x`, "https://lh3.googleusercontent.com/a/x"];

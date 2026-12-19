@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import type { TripRole } from "@/components/plan/access";
 
 export type Member = { user_id: string; role: TripRole; full_name: string | null; email: string | null; avatar_url: string | null };
@@ -79,12 +80,22 @@ export async function acceptInvite(token: string): Promise<string> {
   return data as string;
 }
 
-/** Accepts invites sent to the signed-in e-mail; returns how many were accepted. */
-export async function acceptPendingInvites(): Promise<number> {
-  const { data, error } = await supabase.rpc("accept_pending_invites");
-  if (error) return 0;
-  return Number(data ?? 0);
+export async function declineInvite(token: string) {
+  const { error } = await supabase.rpc("decline_trip_invite", { _token: token });
+  if (error) throw error;
 }
+
+export type PendingInvite = Database["public"]["Functions"]["get_pending_invites"]["Returns"][number];
+
+/** Invites sent to the signed-in e-mail, waiting for an answer. */
+export const pendingInvitesQuery = queryOptions({
+  queryKey: ["pending-invites"],
+  queryFn: async (): Promise<PendingInvite[]> => {
+    const { data, error } = await supabase.rpc("get_pending_invites");
+    if (error) throw error;
+    return data ?? [];
+  },
+});
 
 export function inviteLink(token: string) {
   return `${window.location.origin}/convite/${token}`;

@@ -26,6 +26,9 @@ export function safeAvatar(url: string | null | undefined): string | undefined {
   }
 }
 
+/** Capa da viagem: só foto enviada pelo app. Um link de fora revelaria o IP de quem vê, até no link público. */
+export const safeCover = (url: string | null): string | null => (url && isProjectFileUrl(url, projectUrl()) ? url : null);
+
 /** Endereço de arquivo do Storage deste projeto (`projectUrl` = VITE_SUPABASE_URL). */
 export function isProjectFileUrl(url: string, projectUrl: string | undefined): boolean {
   try {

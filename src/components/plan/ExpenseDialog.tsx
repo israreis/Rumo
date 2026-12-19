@@ -78,7 +78,7 @@ function ExpenseFields({ trip, f, set, fees }: { trip: Trip; f: Form; set: (k: s
               <input type="file" accept="image/*" capture="environment" aria-label="Foto do recibo" className="sr-only" onChange={async (e) => {
                 const file = e.target.files?.[0]; if (!file) return;
                 setUp(true);
-                try { set("receipt_url", await uploadTripFile(file, trip.id)); } catch { toast.error("Falha ao enviar."); } finally { setUp(false); }
+                try { set("receipt_url", await uploadTripFile(file, trip.id)); } catch { toast.error("Falha ao enviar a foto. O tamanho máximo é 20 MB."); } finally { setUp(false); }
               }} />
             </label>
           </Button>

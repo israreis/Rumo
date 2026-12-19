@@ -69,7 +69,7 @@ export function AttachmentF({ f, set, tripId, k = "attachment_url", label = "Ane
   async function onFile(file?: File) {
     if (!file) return;
     setBusy(true);
-    try { set(k, await uploadTripFile(file, tripId)); } catch { toast.error("Falha ao enviar o arquivo."); } finally { setBusy(false); }
+    try { set(k, await uploadTripFile(file, tripId)); } catch { toast.error("Falha ao enviar o arquivo. O tamanho máximo é 20 MB."); } finally { setBusy(false); }
   }
   return (
     <Field label={label} className="sm:col-span-2">

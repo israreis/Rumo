@@ -4,7 +4,9 @@ import { Plus, Luggage } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Splash } from "@/components/Logo";
 import { EmptyState } from "@/components/EmptyState";
+import { InviteCard } from "@/components/trips/InviteCard";
 import { TripCard } from "@/components/trips/TripCard";
+import { pendingInvitesQuery } from "@/lib/sharing-api";
 import { listTrips } from "@/lib/trips-api";
 
 export const Route = createFileRoute("/_authenticated/trips/")({
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/trips/")({
 
 function Dashboard() {
   const { data, isLoading } = useQuery({ queryKey: ["trips"], queryFn: listTrips });
+  const { data: invites = [] } = useQuery(pendingInvitesQuery);
   return (
     <div>
       <div className="mb-8 flex items-end justify-between gap-4">
@@ -33,6 +36,11 @@ function Dashboard() {
         {/* No PC a criação fica no card "Nova viagem" da grade; no celular/tablet, este botão. */}
         {!!data?.length && <Button asChild className="md:hidden"><Link to="/trips/new"><Plus /> <span className="hidden sm:inline">Nova viagem</span></Link></Button>}
       </div>
+      {invites.length > 0 && (
+        <section aria-label="Convites recebidos" className="mb-6 space-y-3">
+          {invites.map((i) => <InviteCard key={i.token} invite={i} />)}
+        </section>
+      )}
       {isLoading ? (
         <Splash label="Buscando suas viagens…" />
       ) : !data?.length ? (

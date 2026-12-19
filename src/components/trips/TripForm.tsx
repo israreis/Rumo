@@ -1,4 +1,4 @@
-import { ImagePlus, Link2, Plus, Trash2 } from "lucide-react";
+import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { DateInput } from "@/components/ui/date-input";
 import { toast } from "sonner";
@@ -32,7 +32,6 @@ export function TripForm({ initial, onSubmit, submitLabel }: { initial: TripInpu
   const [spreadText, setSpreadText] = useState(String(initial.card_spread_pct ?? ""));
   const [uploading, setUploading] = useState(false);
   const [picked, setPicked] = useState<File | null>(null);
-  const [urlMode, setUrlMode] = useState(false);
   const set = <K extends keyof TripInput>(k: K, val: TripInput[K]) => setV((p) => ({ ...p, [k]: val }));
 
   // A imagem escolhida passa pelo recorte (16:9) antes de ser enviada.
@@ -115,7 +114,7 @@ export function TripForm({ initial, onSubmit, submitLabel }: { initial: TripInpu
         </div>
       </Section>
 
-      <Section title="Foto de capa" hint="Envie uma imagem ou cole um link.">
+      <Section title="Foto de capa" hint="Envie uma imagem do seu aparelho.">
         <div className="aspect-[16/7] overflow-hidden rounded-xl border"><TripCover url={v.cover_url} /></div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" asChild disabled={uploading}>
@@ -124,12 +123,8 @@ export function TripForm({ initial, onSubmit, submitLabel }: { initial: TripInpu
               <input type="file" accept="image/*" aria-label="Enviar imagem de capa" className="sr-only" onChange={(e) => { setPicked(e.target.files?.[0] ?? null); e.target.value = ""; }} />
             </label>
           </Button>
-          <Button type="button" variant="outline" onClick={() => setUrlMode((m) => !m)}><Link2 /> Usar URL</Button>
           {v.cover_url && <Button type="button" variant="ghost" onClick={() => set("cover_url", null)}>Remover</Button>}
         </div>
-        {urlMode && (
-          <Input placeholder="https://…" value={v.cover_url ?? ""} onChange={(e) => set("cover_url", e.target.value || null)} />
-        )}
         <ImageCropDialog file={picked} onCancel={() => setPicked(null)} onDone={onFile}
           aspect={16 / 9} round={false} outWidth={1600} maxBox={460} title="Ajustar capa" />
       </Section>

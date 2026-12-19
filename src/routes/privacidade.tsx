@@ -40,7 +40,7 @@ function Privacidade() {
 
       <h2>3. Compartilhamento que você controla</h2>
       <ul>
-        <li><strong>Convites:</strong> ao convidar alguém para uma viagem, essa pessoa passa a ver (ou editar, conforme a permissão que você der) os dados daquela viagem.</li>
+        <li><strong>Convites:</strong> quando alguém aceita seu convite para uma viagem, essa pessoa passa a ver (ou editar, conforme a permissão que você der) os dados daquela viagem.</li>
         <li><strong>Link público:</strong> se você criar um link público, quem tiver o link vê apenas o roteiro, sem valores, códigos de reserva, documentos ou notas. Você pode desativar o link a qualquer momento.</li>
       </ul>
 

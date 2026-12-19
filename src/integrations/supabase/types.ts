@@ -959,7 +959,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accept_pending_invites: { Args: never; Returns: number }
+      decline_trip_invite: { Args: { _token: string }; Returns: undefined }
+      get_pending_invites: {
+        Args: never
+        Returns: {
+          end_date: string | null
+          owner_email: string | null
+          owner_name: string | null
+          role: Database["public"]["Enums"]["trip_role"]
+          start_date: string | null
+          token: string
+          trip_name: string
+        }[]
+      }
       delete_my_account: { Args: never; Returns: undefined }
       recently_verified_by_code: { Args: never; Returns: boolean }
       accept_trip_invite: { Args: { _token: string }; Returns: string }
