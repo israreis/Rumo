@@ -159,8 +159,6 @@ export function OverviewTab({ trip }: { trip: Trip }) {
         </div>
       </div>
 
-      <CurrencyConverter trip={trip} />
-
       <section className="rounded-2xl border bg-card p-5 shadow-card">
         <h2 className="flex items-center gap-2 text-lg font-semibold"><AlertTriangle className="size-5 text-warning" /> Central de alertas</h2>
         {!alerts.length && !entries.length ? <p className="mt-2 text-sm text-muted-foreground">Tudo certo por aqui. Nenhum alerta no momento. ✈️</p> : (
@@ -189,6 +187,8 @@ export function OverviewTab({ trip }: { trip: Trip }) {
           </ul>
         )}
       </section>
+
+      <CurrencyConverter trip={trip} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Lembretes" icon={Bell}>
