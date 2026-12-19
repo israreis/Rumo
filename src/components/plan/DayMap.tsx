@@ -13,7 +13,7 @@ export default function DayMap({ points }: { points: MapPoint[] }) {
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    map.current = L.map(el.current, { scrollWheelZoom: false }).setView([38.72, -9.14], 12);
+    map.current = L.map(el.current, { scrollWheelZoom: true, wheelPxPerZoomLevel: 90, zoomSnap: 0.5 }).setView([38.72, -9.14], 12);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap", maxZoom: 19,
     }).addTo(map.current);
