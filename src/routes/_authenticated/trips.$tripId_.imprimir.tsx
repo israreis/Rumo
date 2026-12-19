@@ -81,7 +81,7 @@ function PrintTrip() {
         </header>
 
         {transports.length > 0 && (
-          <section className="print-avoid mt-8">
+          <section className="mt-8">
             <h2 className="text-xl font-medium">Transportes</h2>
             <ul className="mt-3 space-y-3">
               {transports.map((t) => (
@@ -101,7 +101,7 @@ function PrintTrip() {
         )}
 
         {lodgings.length > 0 && (
-          <section className="print-avoid mt-8">
+          <section className="mt-8">
             <h2 className="text-xl font-medium">Hospedagens</h2>
             <ul className="mt-3 space-y-3">
               {lodgings.map((l) => (
@@ -156,7 +156,7 @@ function PrintTrip() {
         </section>
 
         {(contacts.length > 0 || docs.length > 0) && (
-          <section className="print-avoid mt-8">
+          <section className="mt-8">
             <h2 className="text-xl font-medium">Contatos e documentos</h2>
             <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2 print:grid-cols-2">
               {contacts.map((c) => (
@@ -178,7 +178,7 @@ function PrintTrip() {
           </section>
         )}
 
-        <section className="print-avoid mt-8">
+        <section className="mt-8">
           <h2 className="text-xl font-medium">Carimbos da viagem</h2>
           <ul className="mt-3 flex flex-wrap gap-4">
             {tripStamps(trip, "9999-12-31").filter((s) => s.kind === "country").map((s) => (

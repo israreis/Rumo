@@ -306,6 +306,9 @@
   .no-print { display: none !important; }
   .print-break { break-before: page; }
   .print-avoid { break-inside: avoid; }
+  /* Título de seção nunca fica sozinho no pé da página. Seções inteiras não usam print-avoid:
+     uma seção maior que a página pulava para a seguinte e deixava a primeira em branco. */
+  h2, h3 { break-after: avoid; }
 }
 
 /* Faixas roláveis sem barra visível (abas da viagem) */
