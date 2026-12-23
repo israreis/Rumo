@@ -106,7 +106,7 @@ export function EditDialog({ table, tripId, open, onOpenChange, title, initial, 
   const set: Setter = (k, v) => setF((p: Form) => ({ ...p, [k]: v }));
   const done = () => { qc.invalidateQueries({ queryKey: ["plan", table, tripId] }); onOpenChange(false); };
   const saveOffline = () => {
-    try { onOfflineSave?.(f); } catch (err: any) { toast.error(`Não foi possível salvar: ${err?.message ?? err}`); return; }
+    try { onOfflineSave?.(f); } catch (err) { toast.error(friendlyError(err, "salvar")); return; }
     toast.success("Sem conexão: salvo no aparelho. Enviamos quando a internet voltar.");
     onOpenChange(false);
   };
@@ -124,7 +124,7 @@ export function EditDialog({ table, tripId, open, onOpenChange, title, initial, 
       done();
     } catch (err: any) {
       if (onOfflineSave && !f.id && isNetworkError(err)) { saveOffline(); return; }
-      toast.error(err?.message ? `Não foi possível salvar: ${err.message}` : "Não foi possível salvar.");
+      toast.error(friendlyError(err, "salvar"));
     } finally { setSaving(false); }
   }
   async function remove() {
@@ -134,7 +134,7 @@ export function EditDialog({ table, tripId, open, onOpenChange, title, initial, 
       toast.success("Excluído");
       done();
     } catch (err: any) {
-      toast.error(err?.message ? `Não foi possível excluir: ${err.message}` : "Não foi possível excluir.");
+      toast.error(friendlyError(err, "excluir"));
     }
   }
   return (
@@ -177,6 +177,7 @@ import { convert, fetchRate } from "@/lib/fx";
 import { formatMoney as _fm } from "@/lib/trip-utils";
 import { RefreshCw } from "lucide-react";
 import { confirmDialog } from "@/components/ConfirmDialog";
+import { friendlyError } from "@/lib/friendly-error";
 
 /** Original value plus the trip-currency equivalent when currencies differ. */
 export function Money({ amount, currency, converted, trip, className }: { amount: number | null | undefined; currency: string; converted?: number | null | undefined; trip: string; className?: string | undefined }) {

@@ -84,10 +84,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <LogoMark className="mx-auto size-16" />
         <h1 className="mt-6 text-3xl">Esta página não carregou</h1>
         <p className="mt-2 text-sm text-muted-foreground">Algo deu errado. Tente de novo ou volte ao início.</p>
-        <details className="mx-auto mt-4 max-w-sm text-left text-xs text-muted-foreground">
+{/* Detalhe técnico só em desenvolvimento; em produção ele vai para o console. */}
+        {import.meta.env.DEV && (
+                <details className="mx-auto mt-4 max-w-sm text-left text-xs text-muted-foreground">
           <summary className="cursor-pointer text-center">Detalhes técnicos</summary>
           <pre className="mt-2 whitespace-pre-wrap break-words rounded-md border bg-card p-2 font-num">{message}</pre>
         </details>
+        )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {

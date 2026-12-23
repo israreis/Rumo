@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { deleteMyAccount, sendAccountCode, verifyAccountCode } from "@/lib/account";
+import { authErrorMessage } from "@/lib/friendly-error";
 
 /**
  * Exclusão da conta confirmada por um código enviado ao e-mail. Funciona igual para quem
@@ -33,7 +34,7 @@ export function DeleteAccountDialog({ open, onOpenChange, userId, email }: {
 
   async function run(fn: () => Promise<void>) {
     setBusy(true); setError(null);
-    try { await fn(); } catch (e) { setError(e instanceof Error ? e.message : "Algo deu errado."); } finally { setBusy(false); }
+    try { await fn(); } catch (e) { setError(authErrorMessage(e)); } finally { setBusy(false); }
   }
 
   const send = () => run(async () => { await sendAccountCode(email); setStep("code"); toast.success(`Código enviado para ${email}`); });

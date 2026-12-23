@@ -13,6 +13,7 @@ import { dayTimezone } from "@/lib/itinerary";
 import { planQuery, type Activity, type ItineraryEvent, type Lodging, type PlanTable, type Transport } from "@/lib/plan-api";
 import type { Trip } from "@/lib/trips-api";
 import { useBudget, type Expense } from "@/components/plan/useBudget";
+import { friendlyError } from "@/lib/friendly-error";
 
 /** Export actions for a trip: PDF (print view), expenses & budget as CSV, itinerary as .ics. */
 export function ExportMenu({ trip, variant = "secondary" }: { trip: Trip; variant?: "secondary" | "outline" }) {
@@ -55,7 +56,7 @@ export function ExportMenu({ trip, variant = "secondary" }: { trip: Trip; varian
       downloadText(`${base}.ics`, ics, "text/calendar");
       toast.success("Calendário gerado. Abra o arquivo para importar no Google Agenda, Apple ou Outlook.");
     } catch (e) {
-      toast.error(`Não foi possível gerar o calendário: ${(e as Error).message}`);
+      toast.error(friendlyError(e, "gerar o calendário"));
     }
   }
 

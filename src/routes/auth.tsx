@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Logo, LogoMark, Splash } from "@/components/Logo";
 import { GoogleIcon } from "@/components/GoogleIcon";
 import hero from "@/assets/auth-escocia.webp";
+import { authErrorMessage } from "@/lib/friendly-error";
 
 type AuthSearch = { redirect?: string; oauth?: 1; confirmed?: 1 };
 
@@ -99,8 +100,7 @@ function AuthPage() {
         navigate({ href: target, replace: true });
       }
     } catch (err: any) {
-      const msg = String(err?.message ?? "");
-      toast.error(msg.includes("Invalid login") ? "E-mail ou senha incorretos." : msg || "Algo deu errado.");
+      toast.error(authErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -188,7 +188,7 @@ function AuthPage() {
                       <div className="flex items-center justify-between">
                         <Label htmlFor="code">Código</Label>
                         <button type="button" className="text-xs font-medium text-primary hover:underline disabled:opacity-50" disabled={loading}
-                          onClick={() => { setLoading(true); sendResetCode().catch((e) => toast.error(e.message)).finally(() => setLoading(false)); }}>
+                          onClick={() => { setLoading(true); sendResetCode().catch((e) => toast.error(authErrorMessage(e))).finally(() => setLoading(false)); }}>
                           Reenviar código
                         </button>
                       </div>

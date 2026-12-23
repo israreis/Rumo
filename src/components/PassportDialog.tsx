@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { passportLast4 } from "@/lib/passport";
+import { friendlyError } from "@/lib/friendly-error";
 
 /** Cadastro do passaporte real (número e validade), guardado no perfil do usuário. */
 export function PassportDialog({ open, onOpenChange, userId, last4, expiry }: {
@@ -28,7 +29,7 @@ export function PassportDialog({ open, onOpenChange, userId, last4, expiry }: {
       .eq("id", userId);
     setSaving(false);
     if (error) {
-      toast.error(/passport_/.test(error.message) ? "O banco ainda não está pronto para os dados do passaporte. Rode a migração 20261116000008 no Supabase." : error.message);
+      toast.error(friendlyError(error, "salvar o passaporte"));
       return;
     }
     await qc.invalidateQueries({ queryKey: ["profile", userId] });

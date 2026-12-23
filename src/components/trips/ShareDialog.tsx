@@ -17,6 +17,7 @@ import {
 import { safeAvatar } from "@/lib/safe-file";
 import type { Trip } from "@/lib/trips-api";
 import { confirmDialog } from "@/components/ConfirmDialog";
+import { friendlyError } from "@/lib/friendly-error";
 
 type Grant = Exclude<TripRole, "owner">;
 
@@ -42,7 +43,7 @@ export function ShareDialog({ trip, open, onOpenChange, role }: { trip: Trip; op
       const how = await shareInvite(inv.token, inv.email);
       toast.success(how === "copied" ? "Convite criado e link copiado. Envie para a pessoa." : "Convite criado.");
     },
-    onError: (e: Error) => toast.error(`Não foi possível convidar: ${e.message}`),
+    onError: (e: Error) => toast.error(friendlyError(e, "convidar")),
   });
 
   async function shareInvite(token: string, to: string) {
@@ -67,7 +68,7 @@ export function ShareDialog({ trip, open, onOpenChange, role }: { trip: Trip; op
         toast.success(how === "copied" ? "Link público ativado e copiado." : "Link público ativado.");
       } else toast.success("Link público desativado. O endereço antigo deixou de funcionar.");
     } catch (e) {
-      toast.error(`Não foi possível alterar o link: ${(e as Error).message}`);
+      toast.error(friendlyError(e, "alterar o link"));
     }
   }
 
@@ -123,7 +124,7 @@ export function ShareDialog({ trip, open, onOpenChange, role }: { trip: Trip; op
                       <Select
                         value={m.role}
                         onValueChange={async (v) => {
-                          try { await setMemberRole(trip.id, m.user_id, v as Grant); refresh(); } catch (e) { toast.error((e as Error).message); }
+                          try { await setMemberRole(trip.id, m.user_id, v as Grant); refresh(); } catch (e) { toast.error(friendlyError(e, "alterar a permissão")); }
                         }}
                       >
                         <SelectTrigger aria-label="Permissão" className="h-8 w-36 text-xs"><SelectValue /></SelectTrigger>
@@ -136,7 +137,7 @@ export function ShareDialog({ trip, open, onOpenChange, role }: { trip: Trip; op
                         variant="ghost" size="icon" aria-label={`Remover ${name}`}
                         onClick={async () => {
                           if (!(await confirmDialog({ title: `Remover ${name} desta viagem?`, description: "A pessoa perde o acesso à viagem. Você pode convidá-la de novo depois.", confirmLabel: "Remover" }))) return;
-                          try { await removeMember(trip.id, m.user_id); refresh(); } catch (e) { toast.error((e as Error).message); }
+                          try { await removeMember(trip.id, m.user_id); refresh(); } catch (e) { toast.error(friendlyError(e, "remover")); }
                         }}
                       ><Trash2 className="text-destructive" /></Button>
                     </div>
@@ -159,7 +160,7 @@ export function ShareDialog({ trip, open, onOpenChange, role }: { trip: Trip; op
                   if (how === "copied") toast.success("Link do convite copiado.");
                 }}><Share2 /></Button>
                 <Button variant="ghost" size="icon" aria-label="Cancelar convite" onClick={async () => {
-                  try { await deleteInvite(i.id); refresh(); } catch (e) { toast.error((e as Error).message); }
+                  try { await deleteInvite(i.id); refresh(); } catch (e) { toast.error(friendlyError(e, "cancelar o convite")); }
                 }}><Trash2 className="text-destructive" /></Button>
               </li>
             ))}
